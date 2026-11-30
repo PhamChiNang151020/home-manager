@@ -114,6 +114,17 @@ void main() {
         expect(key1.height, closeTo(64, 4));
         expect(key1.top, closeTo(padY, 4));
 
+        // D4: backspace is Icons.backspace_outlined in 88×64 tap area
+        expect(find.byIcon(Icons.backspace_outlined), findsOneWidget);
+        final backspaceTap = tester.getRect(
+          find.ancestor(
+            of: find.byKey(PinPad.backspaceKey),
+            matching: find.byType(SizedBox),
+          ).first,
+        );
+        expect(backspaceTap.width, closeTo(88, 4));
+        expect(backspaceTap.height, closeTo(64, 4));
+
         // A7 wrong pin
         for (final d in ["1", "1", "1", "1", "1", "1"]) {
           await tester.tap(find.text(d));
@@ -221,6 +232,16 @@ void main() {
         expect(key1.left, closeTo(40.5, 4));
         expect(key1.width, closeTo(88, 4));
         expect(key1.height, closeTo(64, 4));
+
+        expect(find.byIcon(Icons.backspace_outlined), findsOneWidget);
+        final backspaceTap = tester.getRect(
+          find.ancestor(
+            of: find.byKey(PinPad.backspaceKey),
+            matching: find.byType(SizedBox),
+          ).first,
+        );
+        expect(backspaceTap.width, closeTo(88, 4));
+        expect(backspaceTap.height, closeTo(64, 4));
 
         // A7 mismatch -> step 1 + S.setupPinMismatch
         for (final d in ["1", "2", "3", "4", "5", "6"]) {

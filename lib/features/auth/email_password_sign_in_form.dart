@@ -254,10 +254,16 @@ class _EmailPasswordSignInFormState extends State<EmailPasswordSignInForm> {
               filled: true,
               fillColor: colors.bgSurface,
               hoverColor: Colors.transparent,
-              isDense: true,
+              // D1: isDense:true made _BorderContainer = text height (~20)
+              // while SizedBox/InputDecorator stayed 48. Non-dense + padY
+              // uses kMinInteractiveDimension so the painted outline is 48.
+              isDense: false,
+              constraints: const BoxConstraints.tightFor(
+                height: AppSpacing.controlHeight,
+              ),
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,
-                vertical: 14,
+                vertical: AppSpacing.sm + AppSpacing.xs,
               ),
               errorText: null,
               border: _fieldBorder(colors, hasError),
@@ -335,10 +341,13 @@ class _EmailPasswordSignInFormState extends State<EmailPasswordSignInForm> {
               filled: true,
               fillColor: colors.bgSurface,
               hoverColor: Colors.transparent,
-              isDense: true,
+              isDense: false,
+              constraints: const BoxConstraints.tightFor(
+                height: AppSpacing.controlHeight,
+              ),
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,
-                vertical: 14,
+                vertical: AppSpacing.sm + AppSpacing.xs,
               ),
               errorText: null,
               border: _fieldBorder(colors, hasError),

@@ -113,4 +113,41 @@ void main() {
     );
     expect(contrast(colors.accent, colors.toastBg), greaterThanOrEqualTo(_bodyText));
   });
+
+  // D2: restore selected ≥ unselected relation (app_bottom_nav uses
+  // accent vs textMuted on surface).
+  test("the selected tab label is never fainter than an unselected one", () {
+    final selected = contrast(colors.accent, colors.bgSurface);
+    final unselected = contrast(colors.textMuted, colors.bgSurface);
+    expect(
+      selected,
+      greaterThanOrEqualTo(unselected),
+      reason: "selected tab must not be the faintest item",
+    );
+  });
+
+  test("category swatches stay distinguishable as graphics", () {
+    for (final key in ["food", "loan", "health", "tuition", "other"]) {
+      expect(
+        contrast(colors.categoryColor(key), colors.bgSurface),
+        greaterThanOrEqualTo(_ui),
+        reason: key,
+      );
+    }
+  });
+
+  // D3: empty-home / no-home AppBar title must use text on bg (≥4.5), not
+  // the old light-theme #0F172A (≈1.06:1 on #0E1116).
+  test("empty-home title textPrimary on bg >= 4.5 (not #0F172A)", () {
+    const legacyLightText = Color(0xFF0F172A);
+    expect(
+      contrast(legacyLightText, colors.bgBase),
+      lessThan(_bodyText),
+      reason: "documents the pre-fix contrast bug",
+    );
+    expect(
+      contrast(colors.textPrimary, colors.bgBase),
+      greaterThanOrEqualTo(_bodyText),
+    );
+  });
 }

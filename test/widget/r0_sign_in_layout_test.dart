@@ -7,6 +7,7 @@ import "package:flutter_test/flutter_test.dart";
 import "package:home_manager/core/domain/join_link.dart";
 import "package:home_manager/core/l10n/strings.dart";
 import "package:home_manager/core/services/auth_service.dart";
+import "package:home_manager/core/theme/app_spacing.dart";
 import "package:home_manager/core/theme/app_theme.dart";
 import "package:home_manager/features/auth/create_account_page.dart";
 import "package:home_manager/features/auth/email_password_sign_in_form.dart";
@@ -181,16 +182,33 @@ void main() {
           expect(logo.width, closeTo(72, 4));
           expect(logo.height, closeTo(72, 4));
 
-          final email = tester.getRect(
-            find.byKey(EmailPasswordSignInForm.emailFieldKey),
-          );
+          // D1: R1 measured TextField/SizedBox (always 48) so PASS while the
+          // painted border was ~20–40. InputDecorator + decoration.constraints
+          // can also be 48 while _BorderContainer/CustomPaint stays content-
+          // sized — measure the wide CustomPaint (painted outline) instead.
+          Rect paintedBorder(Key fieldKey) {
+            final paints = find.descendant(
+              of: find.byKey(fieldKey),
+              matching: find.byType(CustomPaint),
+            );
+            for (final element in paints.evaluate()) {
+              final box = element.renderObject! as RenderBox;
+              if (box.hasSize && box.size.width >= 300) {
+                final topLeft = box.localToGlobal(Offset.zero);
+                return topLeft & box.size;
+              }
+            }
+            fail("No painted border CustomPaint for $fieldKey");
+          }
+
+          final email = paintedBorder(EmailPasswordSignInForm.emailFieldKey);
           expect(email.left, closeTo(16, 4));
           expect(email.top, closeTo(emailY, 4));
           expect(email.width, closeTo(361, 4));
           expect(email.height, closeTo(48, 4));
 
-          final password = tester.getRect(
-            find.byKey(EmailPasswordSignInForm.passwordFieldKey),
+          final password = paintedBorder(
+            EmailPasswordSignInForm.passwordFieldKey,
           );
           expect(password.top, closeTo(pwY, 4));
           expect(password.height, closeTo(48, 4));

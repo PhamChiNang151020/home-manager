@@ -193,6 +193,7 @@ class PinPad extends StatelessWidget {
   final ValueChanged<String> onDigit;
   final VoidCallback onBackspace;
 
+  static const Key backspaceKey = ValueKey<String>("r0_pin_backspace");
   static const double keySize = 88;
   static const double keyHeight = 64;
   static const double gapH = 24;
@@ -203,30 +204,30 @@ class PinPad extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final keys = [
+    const rows = <List<String>>[
       ["1", "2", "3"],
       ["4", "5", "6"],
       ["7", "8", "9"],
-      ["", "0", "⌫"],
+      ["", "0", "backspace"],
     ];
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (var r = 0; r < keys.length; r++) ...[
+        for (var r = 0; r < rows.length; r++) ...[
           if (r > 0) const SizedBox(height: gapV),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              for (var c = 0; c < keys[r].length; c++) ...[
+              for (var c = 0; c < rows[r].length; c++) ...[
                 if (c > 0) const SizedBox(width: gapH),
                 _PadKey(
-                  label: keys[r][c],
+                  label: rows[r][c],
                   onTap:
-                      keys[r][c].isEmpty
+                      rows[r][c].isEmpty
                           ? null
-                          : keys[r][c] == "⌫"
+                          : rows[r][c] == "backspace"
                           ? onBackspace
-                          : () => onDigit(keys[r][c]),
+                          : () => onDigit(rows[r][c]),
                 ),
               ],
             ],
@@ -246,11 +247,19 @@ class _PadKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final isDigit = label.isNotEmpty && label != "⌫";
+    final isBackspace = label == "backspace";
+    final isDigit = label.isNotEmpty && !isBackspace;
     final child = Center(
       child:
           label.isEmpty
               ? const SizedBox.shrink()
+              : isBackspace
+              ? Icon(
+                Icons.backspace_outlined,
+                key: PinPad.backspaceKey,
+                size: PinPad.digitSize,
+                color: colors.textPrimary,
+              )
               : Text(
                 label,
                 style: TextStyle(
