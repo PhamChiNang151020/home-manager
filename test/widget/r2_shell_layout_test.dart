@@ -236,6 +236,21 @@ void main() {
         expect(plus.width, greaterThanOrEqualTo(44));
         expect(plus.height, greaterThanOrEqualTo(44));
 
+        if (shouldCaptureShots) {
+          writeShotText(
+            "r2a-shell-badge-${caseSpec.name}.measure.json",
+            '{"named":{'
+            '"appbar":{"y":${appBar.top},"bottom":${appBar.bottom},"h":${appBar.height}},'
+            '"title":{"y":${title.top},"h":${title.height}},'
+            '"avatar_hit":{"x":${hit.left},"y":${hit.top},"w":${hit.width},"h":${hit.height}},'
+            '"avatar":{"x":${circle.left},"y":${circle.top},"w":${circle.width},"h":${circle.height}},'
+            '"nav":{"y":${nav.top},"bottom":${nav.bottom}},'
+            '"nav_pill0":{"x":${pill.left},"y":${pill.top},"w":${pill.width},"h":${pill.height}},'
+            '"nav_plus":{"x":${plus.left},"y":${plus.top},"w":${plus.width},"h":${plus.height}},'
+            '"nav_badge":{"x":${badge.left},"y":${badge.top},"w":${badge.width},"h":${badge.height}}'
+            "}}",
+          );
+        }
         await _maybeShot(tester, "r2a-shell-badge-${caseSpec.name}");
       });
 
@@ -330,6 +345,12 @@ void main() {
                 : AppTheme.build().extension<AppColorScheme>()!;
         expect(snack.backgroundColor, colors.toastBg);
 
+        if (shouldCaptureShots) {
+          writeShotText(
+            "r2a-toast-1-${caseSpec.name}.measure.json",
+            '{"named":{"toast":{"x":${toast.left},"y":${toast.top},"bottom":${toast.bottom},"h":${toast.height}}}}',
+          );
+        }
         await _maybeShot(tester, "r2a-toast-1-${caseSpec.name}");
       });
 
@@ -380,6 +401,12 @@ void main() {
         expect(text.maxLines, 2);
         expect(text.overflow, TextOverflow.ellipsis);
 
+        if (shouldCaptureShots) {
+          writeShotText(
+            "r2a-toast-2-${caseSpec.name}.measure.json",
+            '{"named":{"toast":{"x":${toast.left},"y":${toast.top},"bottom":${toast.bottom},"h":${toast.height}}}}',
+          );
+        }
         await _maybeShot(tester, "r2a-toast-2-${caseSpec.name}");
       });
 
@@ -458,6 +485,16 @@ void main() {
         await tester.pump();
         expect(retries, 1);
 
+        if (shouldCaptureShots) {
+          writeShotText(
+            "r2a-error-${caseSpec.name}.measure.json",
+            '{"named":{'
+            '"err_card":{"x":${card.left},"y":${card.top},"bottom":${card.bottom},"h":${card.height}},'
+            '"err_icon":{"x":${icon.left},"y":${icon.top},"w":${icon.width},"h":${icon.height}},'
+            '"btn_retry":{"x":${retry.left},"y":${retry.top},"h":${retry.height}}'
+            "}}",
+          );
+        }
         await _maybeShot(tester, "r2a-error-${caseSpec.name}");
       });
     }
