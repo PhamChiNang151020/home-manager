@@ -7,7 +7,6 @@ import "package:flutter_test/flutter_test.dart";
 import "package:home_manager/core/domain/join_link.dart";
 import "package:home_manager/core/l10n/strings.dart";
 import "package:home_manager/core/services/auth_service.dart";
-import "package:home_manager/core/theme/app_spacing.dart";
 import "package:home_manager/core/theme/app_theme.dart";
 import "package:home_manager/features/auth/create_account_page.dart";
 import "package:home_manager/features/auth/email_password_sign_in_form.dart";
