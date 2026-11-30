@@ -4,9 +4,10 @@ import "package:home_manager/core/l10n/strings.dart";
 import "package:home_manager/core/services/auth_service.dart";
 import "package:home_manager/core/theme/app_color_scheme.dart";
 import "package:home_manager/core/theme/app_spacing.dart";
+import "package:home_manager/core/theme/app_theme.dart";
+import "package:home_manager/features/auth/auth_button_theme.dart";
 import "package:supabase_flutter/supabase_flutter.dart";
 
-import "package:home_manager/features/auth/auth_button_theme.dart";
 class EmailPasswordSignInForm extends StatefulWidget {
   const EmailPasswordSignInForm({
     super.key,
@@ -19,6 +20,14 @@ class EmailPasswordSignInForm extends StatefulWidget {
   final VoidCallback onForgotPassword;
   final VoidCallback onCreateAccount;
 
+  static const Key emailFieldKey = ValueKey<String>("r0_email_field");
+  static const Key passwordFieldKey = ValueKey<String>("r0_password_field");
+  static const Key signInButtonKey = ValueKey<String>("r0_sign_in_btn");
+  static const Key googleButtonKey = ValueKey<String>("r0_google_btn");
+  static const Key forgotRowKey = ValueKey<String>("r0_forgot_row");
+  static const Key footerRowKey = ValueKey<String>("r0_footer_row");
+  static const Key eyeButtonKey = ValueKey<String>("r0_eye_btn");
+
   @override
   State<EmailPasswordSignInForm> createState() =>
       _EmailPasswordSignInFormState();
@@ -29,12 +38,28 @@ class _EmailPasswordSignInFormState extends State<EmailPasswordSignInForm> {
   final _passwordController = TextEditingController();
   final _emailFocusNode = FocusNode();
   final _passwordFocusNode = FocusNode();
-  
+
   bool _obscurePassword = true;
   bool _isLoading = false;
   String? _emailError;
   String? _passwordError;
-  String? _generalError;
+
+  static const double _labelSize = 12;
+  static const double _labelHeight = 16 / 12;
+  static const double _errorSize = 12;
+  static const double _errorHeight = 16 / 12;
+  static const double _linkSize = 14;
+  static const double _linkHeight = 20 / 14;
+  static const double _orSize = 12;
+  static const double _orHeight = 16 / 12;
+  static const double _dividerRowHeight = 40;
+  static const double _footerGap = 8;
+  static const double _googleIconSize = 20;
+  static const double _loadingSpinnerSize = 20;
+  static const double _loadingSpinnerStroke = 2.5;
+  static const double _loadingGap = 8;
+  static const double _orPadH = 12;
+  static const double _loadingFillAlpha = 0.6;
 
   @override
   void dispose() {
@@ -46,7 +71,7 @@ class _EmailPasswordSignInFormState extends State<EmailPasswordSignInForm> {
   }
 
   bool _isValidEmail(String email) {
-    return RegExp(r'^[^@]+@[^@]+\.[^@]+$').hasMatch(email);
+    return RegExp(r"^[^@]+@[^@]+\.[^@]+$").hasMatch(email);
   }
 
   Future<void> _handleSignIn() async {
@@ -56,7 +81,6 @@ class _EmailPasswordSignInFormState extends State<EmailPasswordSignInForm> {
     setState(() {
       _emailError = null;
       _passwordError = null;
-      _generalError = null;
     });
 
     if (email.isEmpty || password.isEmpty) {
@@ -74,7 +98,6 @@ class _EmailPasswordSignInFormState extends State<EmailPasswordSignInForm> {
       return;
     }
 
-    // Unfocus to prevent text selection
     FocusManager.instance.primaryFocus?.unfocus();
 
     setState(() {
@@ -93,18 +116,18 @@ class _EmailPasswordSignInFormState extends State<EmailPasswordSignInForm> {
             e.message.contains("invalid_credentials")) {
           _passwordError = S.errorInvalidCredentials;
         } else if (e.message.contains("Email not confirmed")) {
-          _generalError = S.errorGeneric;
+          _passwordError = S.errorGeneric;
         } else if (e.message.contains("rate_limit") ||
             e.message.contains("over_request_rate_limit")) {
-          _generalError = S.errorRateLimit;
+          _passwordError = S.errorRateLimit;
         } else {
-          _generalError = S.errorGeneric;
+          _passwordError = S.errorGeneric;
         }
       });
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
       setState(() {
-        _generalError = S.errorNetwork;
+        _passwordError = S.errorNetwork;
       });
     } finally {
       if (mounted) {
@@ -118,255 +141,287 @@ class _EmailPasswordSignInFormState extends State<EmailPasswordSignInForm> {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(height: 8),
-        Text(
-          S.signInHint,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: colors.textSecondary,
-            letterSpacing: 0,
-            height: 1.4,
-          ),
-        ),
-        SizedBox(height: 16),
         _buildEmailField(colors),
-        SizedBox(height: 15),
         _buildPasswordField(colors),
         SizedBox(
-          height: 36,
+          key: EmailPasswordSignInForm.forgotRowKey,
+          height: AppSpacing.minTap,
           child: Align(
-            alignment: Alignment(1.0, -0.65),
+            alignment: Alignment.centerRight,
             child: _buildForgotPasswordButton(colors),
           ),
         ),
-        if (_generalError != null) ...[
-          SizedBox(height: AppSpacing.sm),
-          Text(
-            _generalError!,
-            style: TextStyle(
-              color: colors.error,
-              fontSize: 12,
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ],
-        SizedBox(height: AppSpacing.sm),
         FilledButton(
-          onPressed: _isLoading ? () {} : _handleSignIn,
-          style: _isLoading
-              ? authButtonStyle(context).copyWith(
-                  backgroundColor: WidgetStateProperty.all(
-                    const Color(0xFFA8602B),
-                  ),
-                  foregroundColor: WidgetStateProperty.all(Colors.white),
-                )
-              : authButtonStyle(context),
-          child: _isLoading
-              ? Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white,
+          key: EmailPasswordSignInForm.signInButtonKey,
+          onPressed: _isLoading ? null : _handleSignIn,
+          style:
+              _isLoading
+                  ? authButtonStyle(context).copyWith(
+                    backgroundColor: WidgetStateProperty.all(
+                      colors.accentFill.withValues(alpha: _loadingFillAlpha),
+                    ),
+                    foregroundColor: WidgetStateProperty.all(colors.onAccent),
+                  )
+                  : authButtonStyle(context),
+          child:
+              _isLoading
+                  ? Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(
+                        width: _loadingSpinnerSize,
+                        height: _loadingSpinnerSize,
+                        child: CircularProgressIndicator(
+                          strokeWidth: _loadingSpinnerStroke,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            colors.onAccent,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(S.signInLoading, style: const TextStyle(color: Colors.white)),
-                  ],
-                )
-              : const Text(S.signIn),
+                      const SizedBox(width: _loadingGap),
+                      Text(
+                        S.signInLoading,
+                        style: TextStyle(
+                          fontFamily: AppFonts.nunito,
+                          fontSize: 16,
+                          height: 24 / 16,
+                          fontWeight: FontWeight.w700,
+                          color: colors.onAccent,
+                        ),
+                      ),
+                    ],
+                  )
+                  : const Text(S.signIn),
         ),
         SizedBox(
-          height: 40,
+          height: _dividerRowHeight,
           child: Center(child: _buildDivider(colors)),
         ),
         _buildGoogleButton(colors),
-        SizedBox(height: 8),
-        SizedBox(height: 48, child: Center(child: _buildCreateAccountFooter(colors))),
+        const SizedBox(height: _footerGap),
+        SizedBox(
+          key: EmailPasswordSignInForm.footerRowKey,
+          height: AppSpacing.controlHeight,
+          child: Center(child: _buildCreateAccountFooter(colors)),
+        ),
       ],
     );
   }
 
   Widget _buildEmailField(AppColorScheme colors) {
+    final hasError = _emailError != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           S.emailLabel,
           style: TextStyle(
-            fontSize: 12,
+            fontFamily: AppFonts.nunito,
+            fontSize: _labelSize,
+            height: _labelHeight,
             fontWeight: FontWeight.w600,
             color: colors.textSecondary,
-            letterSpacing: 0,
           ),
         ),
-        SizedBox(height: 4),
-        TextField(
-          controller: _emailController,
-          focusNode: _emailFocusNode,
-          keyboardType: TextInputType.emailAddress,
-          textInputAction: TextInputAction.next,
-          autofillHints: const [AutofillHints.email],
-          style: const TextStyle(fontSize: 14),
-          onChanged: (_) {
-            if (_emailError != null) {
-              setState(() {
-                _emailError = null;
-              });
-            }
-          },
-          onSubmitted: (_) {
-          },
-          decoration: InputDecoration(
-            hintText: S.emailPlaceholderSignIn,
-            filled: true,
-            fillColor: const Color(0xFFFFFFFF),
-            hoverColor: Colors.transparent,
-            errorText: null,
-            errorBorder: _emailError != null
-                ? OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
-                    borderSide: BorderSide(color: colors.error, width: 1.5),
-                  )
-                : null,
-            focusedErrorBorder: _emailError != null
-                ? OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
-                    borderSide: BorderSide(color: colors.error, width: 1.5),
-                  )
-                : null,
-            border: _emailError != null
-                ? OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
-                    borderSide: BorderSide(color: colors.error, width: 1.5),
-                  )
-                : null,
-            enabledBorder: _emailError != null
-                ? OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
-                    borderSide: BorderSide(color: colors.error, width: 1.5),
-                  )
-                : null,
+        const SizedBox(height: AppSpacing.fieldLabelGap),
+        SizedBox(
+          height: AppSpacing.controlHeight,
+          child: TextField(
+            key: EmailPasswordSignInForm.emailFieldKey,
+            controller: _emailController,
+            focusNode: _emailFocusNode,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.email],
+            style: const TextStyle(
+              fontFamily: AppFonts.nunito,
+              fontSize: 14,
+              height: 20 / 14,
+              fontWeight: FontWeight.w500,
+            ),
+            onChanged: (_) {
+              if (_emailError != null) {
+                setState(() => _emailError = null);
+              }
+            },
+            decoration: InputDecoration(
+              hintText: S.emailPlaceholderSignIn,
+              filled: true,
+              fillColor: colors.bgSurface,
+              hoverColor: Colors.transparent,
+              // D1: isDense:true made _BorderContainer = text height (~20)
+              // while SizedBox/InputDecorator stayed 48. Non-dense + padY
+              // uses kMinInteractiveDimension so the painted outline is 48.
+              isDense: false,
+              constraints: const BoxConstraints.tightFor(
+                height: AppSpacing.controlHeight,
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm + AppSpacing.xs,
+              ),
+              errorText: null,
+              border: _fieldBorder(colors, hasError),
+              enabledBorder: _fieldBorder(colors, hasError),
+              focusedBorder: _fieldBorder(colors, hasError, focused: true),
+              errorBorder: _fieldBorder(colors, true),
+              focusedErrorBorder: _fieldBorder(colors, true, focused: true),
+            ),
           ),
         ),
-        Container(
-          constraints: const BoxConstraints(minHeight: 20),
-          padding: const EdgeInsets.only(top: 4),
-          alignment: Alignment.centerLeft,
-          child: _emailError != null
-              ? Text(
-                  _emailError!,
-                  style: TextStyle(
-                    fontSize: 12,
-                    height: 1.33,
-                    color: colors.error,
-                  ),
-                )
-              : null,
+        SizedBox(
+          height: AppSpacing.fieldErrorSlot,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child:
+                _emailError != null
+                    ? Text(
+                      _emailError!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: AppFonts.nunito,
+                        fontSize: _errorSize,
+                        height: _errorHeight,
+                        fontWeight: FontWeight.w500,
+                        color: colors.error,
+                      ),
+                    )
+                    : null,
+          ),
         ),
       ],
     );
   }
 
   Widget _buildPasswordField(AppColorScheme colors) {
+    final hasError = _passwordError != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           S.passwordLabel,
           style: TextStyle(
-            fontSize: 12,
+            fontFamily: AppFonts.nunito,
+            fontSize: _labelSize,
+            height: _labelHeight,
             fontWeight: FontWeight.w600,
             color: colors.textSecondary,
-            letterSpacing: 0,
           ),
         ),
-        SizedBox(height: 4),
-        TextField(
-          controller: _passwordController,
-          focusNode: _passwordFocusNode,
-          obscureText: _obscurePassword,
-          textInputAction: TextInputAction.done,
-          autofillHints: const [AutofillHints.password],
-          style: const TextStyle(fontSize: 14),
-          onChanged: (_) {
-            if (_passwordError != null) {
-              setState(() {
-                _passwordError = null;
-              });
-            }
-          },
-          onSubmitted: (_) => _handleSignIn(),
-          decoration: InputDecoration(
-            hintText: S.passwordPlaceholder,
-            filled: true,
-            fillColor: const Color(0xFFFFFFFF),
-            hoverColor: Colors.transparent,
-            errorText: null,
-            errorBorder: _passwordError != null
-                ? OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
-                    borderSide: BorderSide(color: colors.error, width: 1.5),
-                  )
-                : null,
-            focusedErrorBorder: _passwordError != null
-                ? OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
-                    borderSide: BorderSide(color: colors.error, width: 1.5),
-                  )
-                : null,
-            border: _passwordError != null
-                ? OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
-                    borderSide: BorderSide(color: colors.error, width: 1.5),
-                  )
-                : null,
-            enabledBorder: _passwordError != null
-                ? OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
-                    borderSide: BorderSide(color: colors.error, width: 1.5),
-                  )
-                : null,
-            suffixIcon: IconButton(
-              icon: Icon(
-                _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                size: 20,
-                color: const Color(0xFF475569),
+        const SizedBox(height: AppSpacing.fieldLabelGap),
+        SizedBox(
+          height: AppSpacing.controlHeight,
+          child: TextField(
+            key: EmailPasswordSignInForm.passwordFieldKey,
+            controller: _passwordController,
+            focusNode: _passwordFocusNode,
+            obscureText: _obscurePassword,
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.password],
+            style: const TextStyle(
+              fontFamily: AppFonts.nunito,
+              fontSize: 14,
+              height: 20 / 14,
+              fontWeight: FontWeight.w500,
+            ),
+            onChanged: (_) {
+              if (_passwordError != null) {
+                setState(() => _passwordError = null);
+              }
+            },
+            onSubmitted: (_) => _handleSignIn(),
+            decoration: InputDecoration(
+              hintText: S.passwordPlaceholder,
+              filled: true,
+              fillColor: colors.bgSurface,
+              hoverColor: Colors.transparent,
+              isDense: false,
+              constraints: const BoxConstraints.tightFor(
+                height: AppSpacing.controlHeight,
               ),
-              onPressed: () {
-                setState(() {
-                  _obscurePassword = !_obscurePassword;
-                });
-              },
-              tooltip: _obscurePassword ? S.showPassword : S.hidePassword,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm + AppSpacing.xs,
+              ),
+              errorText: null,
+              border: _fieldBorder(colors, hasError),
+              enabledBorder: _fieldBorder(colors, hasError),
+              focusedBorder: _fieldBorder(colors, hasError, focused: true),
+              errorBorder: _fieldBorder(colors, true),
+              focusedErrorBorder: _fieldBorder(colors, true, focused: true),
+              suffixIcon: SizedBox(
+                width: AppSpacing.controlHeight,
+                height: AppSpacing.controlHeight,
+                child: IconButton(
+                  key: EmailPasswordSignInForm.eyeButtonKey,
+                  padding: EdgeInsets.zero,
+                  icon: Icon(
+                    _obscurePassword
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                    size: 20,
+                    color: colors.textSecondary,
+                  ),
+                  onPressed: () {
+                    setState(() => _obscurePassword = !_obscurePassword);
+                  },
+                  tooltip: _obscurePassword ? S.showPassword : S.hidePassword,
+                ),
+              ),
             ),
           ),
         ),
-        Container(
-          constraints: const BoxConstraints(minHeight: 20),
-          padding: const EdgeInsets.only(top: 4),
-          alignment: Alignment.centerLeft,
-          child: _passwordError != null
-              ? Text(
-                  _passwordError!,
-                  style: TextStyle(
-                    fontSize: 12,
-                    height: 1.33,
-                    color: colors.error,
-                  ),
-                )
-              : null,
+        SizedBox(
+          height: AppSpacing.fieldErrorSlot,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child:
+                _passwordError != null
+                    ? Text(
+                      _passwordError!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: AppFonts.nunito,
+                        fontSize: _errorSize,
+                        height: _errorHeight,
+                        fontWeight: FontWeight.w500,
+                        color: colors.error,
+                      ),
+                    )
+                    : null,
+          ),
         ),
       ],
+    );
+  }
+
+  OutlineInputBorder _fieldBorder(
+    AppColorScheme colors,
+    bool error, {
+    bool focused = false,
+  }) {
+    final Color side;
+    final double width;
+    if (error) {
+      side = colors.error;
+      width = 1.5;
+    } else if (focused) {
+      side = colors.accent;
+      width = 1.5;
+    } else {
+      side = colors.borderStrong;
+      width = 1;
+    }
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
+      borderSide: BorderSide(color: side, width: width),
     );
   }
 
@@ -375,12 +430,18 @@ class _EmailPasswordSignInFormState extends State<EmailPasswordSignInForm> {
       onPressed: widget.onForgotPassword,
       style: TextButton.styleFrom(
         padding: EdgeInsets.zero,
-        minimumSize: const Size(0, 24),
+        minimumSize: const Size(0, AppSpacing.minTap),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
       child: Text(
         S.forgotPassword,
-        style: TextStyle(color: colors.accent),
+        style: TextStyle(
+          fontFamily: AppFonts.nunito,
+          fontSize: _linkSize,
+          height: _linkHeight,
+          fontWeight: FontWeight.w700,
+          color: colors.accent,
+        ),
       ),
     );
   }
@@ -390,11 +451,14 @@ class _EmailPasswordSignInFormState extends State<EmailPasswordSignInForm> {
       children: [
         Expanded(child: Divider(color: colors.border, thickness: 1)),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: _orPadH),
           child: Text(
             S.orDivider,
             style: TextStyle(
-              fontSize: 12,
+              fontFamily: AppFonts.nunito,
+              fontSize: _orSize,
+              height: _orHeight,
+              fontWeight: FontWeight.w600,
               color: colors.textMuted,
             ),
           ),
@@ -405,17 +469,33 @@ class _EmailPasswordSignInFormState extends State<EmailPasswordSignInForm> {
   }
 
   Widget _buildGoogleButton(AppColorScheme colors) {
-    return OutlinedButton.icon(
+    return OutlinedButton(
+      key: EmailPasswordSignInForm.googleButtonKey,
       onPressed: () async {
         await widget.authService.signInWithGoogle();
       },
       style: authOutlinedButtonStyle(context),
-      icon: SvgPicture.asset(
-        'assets/brand/google_logo_18.svg',
-        width: 18,
-        height: 18,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          SvgPicture.asset(
+            "assets/brand/google_logo_18.svg",
+            width: _googleIconSize,
+            height: _googleIconSize,
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Text(
+            S.signInGoogle,
+            style: TextStyle(
+              fontFamily: AppFonts.nunito,
+              fontSize: 16,
+              height: 24 / 16,
+              fontWeight: FontWeight.w700,
+              color: colors.textPrimary,
+            ),
+          ),
+        ],
       ),
-      label: const Text(S.signInGoogle),
     );
   }
 
@@ -426,20 +506,31 @@ class _EmailPasswordSignInFormState extends State<EmailPasswordSignInForm> {
         Text(
           S.noAccount,
           style: TextStyle(
-            fontSize: 14,
+            fontFamily: AppFonts.nunito,
+            fontSize: _linkSize,
+            height: _linkHeight,
+            fontWeight: FontWeight.w500,
             color: colors.textSecondary,
-            letterSpacing: 0,
           ),
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: AppSpacing.fieldLabelGap),
         TextButton(
           onPressed: widget.onCreateAccount,
           style: TextButton.styleFrom(
             padding: EdgeInsets.zero,
-            minimumSize: Size.zero,
+            minimumSize: const Size(0, AppSpacing.controlHeight),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
-          child: const Text(S.createAccount),
+          child: Text(
+            S.createAccount,
+            style: TextStyle(
+              fontFamily: AppFonts.nunito,
+              fontSize: _linkSize,
+              height: _linkHeight,
+              fontWeight: FontWeight.w700,
+              color: colors.accent,
+            ),
+          ),
         ),
       ],
     );

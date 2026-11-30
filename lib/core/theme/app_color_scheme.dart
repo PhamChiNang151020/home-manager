@@ -1,5 +1,4 @@
 import "package:flutter/material.dart";
-import "package:home_manager/core/theme/app_accent.dart";
 
 @immutable
 class AppColorScheme extends ThemeExtension<AppColorScheme> {
@@ -25,6 +24,19 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     required this.catHealth,
     required this.catTuition,
     required this.catOther,
+    required this.surface3,
+    required this.borderStrong,
+    required this.divider,
+    required this.accentFill,
+    required this.onAccent,
+    required this.accentTint,
+    required this.successTint,
+    required this.warningTint,
+    required this.errorTint,
+    required this.errorFill,
+    required this.info,
+    required this.scrim,
+    required this.toastBg,
   });
 
   /// Frosted surfaces + ambient gradient when true.
@@ -50,11 +62,24 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
   final Color catHealth;
   final Color catTuition;
   final Color catOther;
+  final Color surface3;
+  final Color borderStrong;
+  final Color divider;
+  final Color accentFill;
+  final Color onAccent;
+  final Color accentTint;
+  final Color successTint;
+  final Color warningTint;
+  final Color errorTint;
+  final Color errorFill;
+  final Color info;
+  final Color scrim;
+  final Color toastBg;
 
-  Color accentMuted([double opacity = 0.18]) =>
+  Color accentMuted([double opacity = 0.16]) =>
       accent.withValues(alpha: opacity);
 
-  Color warningMuted([double opacity = 0.15]) =>
+  Color warningMuted([double opacity = 0.14]) =>
       warning.withValues(alpha: opacity);
 
   Color categoryColor(String colorKey) {
@@ -67,67 +92,50 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     };
   }
 
-  static AppColorScheme dark(Color accent, {bool glass = false}) {
-    const base = Color(0xFF0B0D10);
-    const surface = Color(0xFF151A21);
+  /// Accent argument is ignored (R0: single dark token set).
+  /// Note: Dart forbids mixing optional positional + named; ticket's
+  /// `dark([Color? _], {glass})` is expressed as named-only here.
+  static AppColorScheme dark({Color? accentIgnored, bool glass = false}) {
+    const bg = Color(0xFF0E1116);
+    const surface = Color(0xFF171B22);
+    const surface2 = Color(0xFF1F242D);
+    const borderColor = Color(0xFF2E3542);
+    const accentColor = Color(0xFFFB9F5A);
     return AppColorScheme(
       glass: glass,
-      bgBase: base,
+      bgBase: bg,
       bgSurface: surface,
-      bgElevated: const Color(0xFF1A1E24),
-      border: const Color(0xFF273140),
+      bgElevated: surface2,
+      border: borderColor,
       glassFill: glass ? surface.withValues(alpha: 0.55) : surface,
-      glassBorder:
-          glass
-              ? Colors.white.withValues(alpha: 0.14)
-              : const Color(0xFF273140),
-      ambientTop: Color.lerp(base, accent, 0.22)!,
-      ambientBottom: base,
-      textPrimary: const Color(0xFFE9EEF5),
-      textSecondary: const Color(0xFF94A3B8),
-      textMuted: const Color(0xFF7A8799),
-      accent: accent,
-      success: const Color(0xFF4ADE80),
-      warning: const Color(0xFFFBBF24),
-      error: const Color(0xFFF87171),
-      catFood: const Color(0xFFF97316),
+      glassBorder: glass ? Colors.white.withValues(alpha: 0.14) : borderColor,
+      ambientTop: glass ? Color.lerp(bg, accentColor, 0.22)! : bg,
+      ambientBottom: bg,
+      textPrimary: const Color(0xFFF1F4F8),
+      textSecondary: const Color(0xFFB4BECC),
+      textMuted: const Color(0xFF8F9BAD),
+      accent: accentColor,
+      success: const Color(0xFF5BD08A),
+      warning: const Color(0xFFF2B84B),
+      error: const Color(0xFFFF7A7A),
+      catFood: const Color(0xFFFB923C),
       catLoan: const Color(0xFF38BDF8),
       catHealth: const Color(0xFF34D399),
       catTuition: const Color(0xFFA78BFA),
       catOther: const Color(0xFF94A3B8),
-    );
-  }
-
-  /// Pass [AppAccent.colorOnLight], not [AppAccent.color] — the bright brand
-  /// tone is not legible on these backgrounds.
-  static AppColorScheme light(Color accent, {bool glass = false}) {
-    const base = Color(0xFFF5F6F8);
-    const surface = Color(0xFFFFFFFF);
-    return AppColorScheme(
-      glass: glass,
-      bgBase: base,
-      bgSurface: surface,
-      bgElevated: const Color(0xFFEEF1F5),
-      border: const Color(0xFFD1D9E6),
-      glassFill: glass ? surface.withValues(alpha: 0.72) : surface,
-      glassBorder:
-          glass
-              ? Colors.white.withValues(alpha: 0.55)
-              : const Color(0xFFD1D9E6),
-      ambientTop: Color.lerp(base, accent, 0.12)!,
-      ambientBottom: base,
-      textPrimary: const Color(0xFF0F172A),
-      textSecondary: const Color(0xFF475569),
-      textMuted: const Color(0xFF5B6B7F),
-      accent: accent,
-      success: const Color(0xFF147038),
-      warning: const Color(0xFF8F5606),
-      error: const Color(0xFFC81E1E),
-      catFood: const Color(0xFFEA580C),
-      catLoan: const Color(0xFF0284C7),
-      catHealth: const Color(0xFF059669),
-      catTuition: const Color(0xFF7C3AED),
-      catOther: const Color(0xFF64748B),
+      surface3: const Color(0xFF272D38),
+      borderStrong: const Color(0xFF6B7689),
+      divider: const Color(0xFF262C36),
+      accentFill: const Color(0xFFF28C40),
+      onAccent: const Color(0xFF1A0D03),
+      accentTint: accentColor.withValues(alpha: 0.16),
+      successTint: const Color(0xFF5BD08A).withValues(alpha: 0.14),
+      warningTint: const Color(0xFFF2B84B).withValues(alpha: 0.14),
+      errorTint: const Color(0xFFFF7A7A).withValues(alpha: 0.14),
+      errorFill: const Color(0xFFC9363C),
+      info: const Color(0xFF6CB4F5),
+      scrim: const Color(0x99000000),
+      toastBg: const Color(0xFF2B313D),
     );
   }
 
@@ -154,6 +162,19 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     Color? catHealth,
     Color? catTuition,
     Color? catOther,
+    Color? surface3,
+    Color? borderStrong,
+    Color? divider,
+    Color? accentFill,
+    Color? onAccent,
+    Color? accentTint,
+    Color? successTint,
+    Color? warningTint,
+    Color? errorTint,
+    Color? errorFill,
+    Color? info,
+    Color? scrim,
+    Color? toastBg,
   }) {
     return AppColorScheme(
       glass: glass ?? this.glass,
@@ -177,6 +198,19 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
       catHealth: catHealth ?? this.catHealth,
       catTuition: catTuition ?? this.catTuition,
       catOther: catOther ?? this.catOther,
+      surface3: surface3 ?? this.surface3,
+      borderStrong: borderStrong ?? this.borderStrong,
+      divider: divider ?? this.divider,
+      accentFill: accentFill ?? this.accentFill,
+      onAccent: onAccent ?? this.onAccent,
+      accentTint: accentTint ?? this.accentTint,
+      successTint: successTint ?? this.successTint,
+      warningTint: warningTint ?? this.warningTint,
+      errorTint: errorTint ?? this.errorTint,
+      errorFill: errorFill ?? this.errorFill,
+      info: info ?? this.info,
+      scrim: scrim ?? this.scrim,
+      toastBg: toastBg ?? this.toastBg,
     );
   }
 
@@ -207,12 +241,24 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
       catHealth: Color.lerp(catHealth, other.catHealth, t) ?? catHealth,
       catTuition: Color.lerp(catTuition, other.catTuition, t) ?? catTuition,
       catOther: Color.lerp(catOther, other.catOther, t) ?? catOther,
+      surface3: Color.lerp(surface3, other.surface3, t) ?? surface3,
+      borderStrong: Color.lerp(borderStrong, other.borderStrong, t) ?? borderStrong,
+      divider: Color.lerp(divider, other.divider, t) ?? divider,
+      accentFill: Color.lerp(accentFill, other.accentFill, t) ?? accentFill,
+      onAccent: Color.lerp(onAccent, other.onAccent, t) ?? onAccent,
+      accentTint: Color.lerp(accentTint, other.accentTint, t) ?? accentTint,
+      successTint: Color.lerp(successTint, other.successTint, t) ?? successTint,
+      warningTint: Color.lerp(warningTint, other.warningTint, t) ?? warningTint,
+      errorTint: Color.lerp(errorTint, other.errorTint, t) ?? errorTint,
+      errorFill: Color.lerp(errorFill, other.errorFill, t) ?? errorFill,
+      info: Color.lerp(info, other.info, t) ?? info,
+      scrim: Color.lerp(scrim, other.scrim, t) ?? scrim,
+      toastBg: Color.lerp(toastBg, other.toastBg, t) ?? toastBg,
     );
   }
 }
 
 extension AppColorSchemeContext on BuildContext {
   AppColorScheme get appColors =>
-      Theme.of(this).extension<AppColorScheme>() ??
-      AppColorScheme.dark(AppAccent.amber.color);
+      Theme.of(this).extension<AppColorScheme>() ?? AppColorScheme.dark();
 }

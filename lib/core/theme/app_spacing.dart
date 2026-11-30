@@ -15,6 +15,13 @@ abstract final class AppSpacing {
   static const inputRadius = 12.0;
   static const maxContentWidth = 480.0;
 
+  /// R0 form / control tokens (do not change [formFieldGap] here).
+  static const fieldLabelGap = 4.0;
+  static const fieldErrorSlot = 20.0;
+  static const fieldGap = 20.0;
+  static const controlHeight = 48.0;
+  static const minTap = 44.0;
+
   /// Carries no horizontal inset — the page must sit inside a
   /// [MobileViewport] (directly, or via `FeaturePageScaffold` / the shell),
   /// otherwise its cards run to the screen edge.

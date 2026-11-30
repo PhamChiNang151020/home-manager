@@ -194,11 +194,11 @@ class _AppShellState extends State<AppShell> {
                   },
               style:
                   home == null
-                      ? const TextStyle(
+                      ? TextStyle(
                         fontSize: 20,
                         height: 28 / 20,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF0F172A),
+                        color: context.appColors.textPrimary,
                       )
                       : const TextStyle(
                         fontSize: 22,

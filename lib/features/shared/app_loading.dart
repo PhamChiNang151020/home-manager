@@ -4,6 +4,7 @@ import "package:flutter/material.dart";
 import "package:home_manager/core/l10n/strings.dart";
 import "package:home_manager/core/theme/app_color_scheme.dart";
 import "package:home_manager/core/theme/app_spacing.dart";
+import "package:home_manager/core/theme/app_theme.dart";
 import "package:home_manager/features/shared/app_brand_logo.dart";
 
 class AppLoader extends StatefulWidget {
@@ -186,46 +187,79 @@ class BrandedLoadingScreen extends StatelessWidget {
 
   final String? message;
 
+  static const Key splashLogoKey = ValueKey<String>("r0_splash_logo");
+  static const Key splashSpinnerKey = ValueKey<String>("r0_splash_spinner");
+
+  static const double _logoSize = 72;
+  static const double _titleSize = 28;
+  static const double _titleHeight = 36 / 28;
+  static const double _taglineSize = 14;
+  static const double _taglineHeight = 20 / 14;
+  static const double _logoToTitleGap = 16;
+  static const double _titleToTaglineGap = 4;
+  static const double _taglineToSpinnerGap = 32;
+  static const double _spinnerSize = 24;
+  static const double _spinnerStroke = 2.5;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    return ColoredBox(
-      color: colors.bgBase,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: SafeArea(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const AppLoader(size: 88),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    S.appName,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: colors.textSecondary,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    textAlign: TextAlign.center,
+    return Scaffold(
+      backgroundColor: colors.bgBase,
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(
+                  key: splashLogoKey,
+                  child: AppBrandLogo(size: _logoSize),
+                ),
+                const SizedBox(height: _logoToTitleGap),
+                Text(
+                  S.appName,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: AppFonts.nunito,
+                    fontSize: _titleSize,
+                    height: _titleHeight,
+                    fontWeight: FontWeight.w800,
+                    color: colors.textPrimary,
                   ),
-                  const SizedBox(height: AppSpacing.xs),
+                ),
+                const SizedBox(height: _titleToTaglineGap),
+                Text(
+                  S.appTagline,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: AppFonts.nunito,
+                    fontSize: _taglineSize,
+                    height: _taglineHeight,
+                    fontWeight: FontWeight.w600,
+                    color: colors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: _taglineToSpinnerGap),
+                SizedBox(
+                  key: splashSpinnerKey,
+                  width: _spinnerSize,
+                  height: _spinnerSize,
+                  child: CircularProgressIndicator(
+                    strokeWidth: _spinnerStroke,
+                    valueColor: AlwaysStoppedAnimation<Color>(colors.accent),
+                  ),
+                ),
+                if (message != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
-                    S.appTagline,
+                    message!,
                     style: TextStyle(color: colors.textMuted),
                     textAlign: TextAlign.center,
                   ),
-                  if (message != null) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      message!,
-                      style: TextStyle(color: colors.textMuted),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
                 ],
-              ),
+              ],
             ),
           ),
         ),

@@ -8,34 +8,35 @@ abstract final class AppFonts {
 }
 
 abstract final class AppTheme {
+  /// [brightness] and [accent] are ignored (R0: always dark token set).
+  /// Kept in the signature so existing tests keep compiling.
   static ThemeData build({
-    required Brightness brightness,
-    required AppAccent accent,
+    Brightness? brightness,
+    AppAccent? accent,
     bool glass = false,
   }) {
-    final colors =
-        brightness == Brightness.dark
-            ? AppColorScheme.dark(accent.color, glass: glass)
-            : AppColorScheme.light(accent.colorOnLight, glass: glass);
-    final onPrimary =
-        brightness == Brightness.dark ? colors.bgBase : Colors.white;
+    final colors = AppColorScheme.dark(glass: glass);
 
     final scheme = ColorScheme(
-      brightness: brightness,
+      brightness: Brightness.dark,
       surface: colors.bgBase,
       onSurface: colors.textPrimary,
       primary: colors.accent,
-      onPrimary: onPrimary,
+      onPrimary: colors.onAccent,
       secondary: colors.bgElevated,
       onSecondary: colors.textPrimary,
       error: colors.error,
-      onError: onPrimary,
-      outline: colors.border,
+      onError: colors.bgBase,
+      outline: colors.borderStrong,
+      outlineVariant: colors.border,
       // Prevent M3 elevation overlays from tinting sheets/dialogs.
       surfaceTint: Colors.transparent,
     );
 
-    final material = ThemeData(brightness: brightness, useMaterial3: true);
+    final material = ThemeData(
+      brightness: Brightness.dark,
+      useMaterial3: true,
+    );
     final textTheme = material.textTheme.apply(
       fontFamily: AppFonts.nunito,
       bodyColor: colors.textPrimary,
@@ -47,7 +48,7 @@ abstract final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
-      brightness: brightness,
+      brightness: Brightness.dark,
       colorScheme: scheme,
       fontFamily: AppFonts.nunito,
       textTheme: textTheme,
@@ -60,7 +61,13 @@ abstract final class AppTheme {
         elevation: 0,
         scrolledUnderElevation: glass ? 0 : null,
         centerTitle: false,
-        titleTextStyle: textTheme.titleLarge,
+        titleTextStyle: textTheme.titleLarge?.copyWith(
+          fontSize: 22,
+          height: 28 / 22,
+          fontWeight: FontWeight.w700,
+          color: colors.textPrimary,
+          fontFamily: AppFonts.nunito,
+        ),
         // Line the title up with MobileViewport instead of Material's 16.
         titleSpacing: AppSpacing.screenHorizontal,
       ),
@@ -71,18 +78,15 @@ abstract final class AppTheme {
         // horizontal offset.
         margin: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
         color: surfaceColor,
-        elevation: glass ? 0 : (brightness == Brightness.dark ? 1 : 2),
-        shadowColor:
-            brightness == Brightness.dark
-                ? Colors.black.withValues(alpha: 0.35)
-                : Colors.black.withValues(alpha: 0.08),
+        elevation: 0,
+        shadowColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
           side: BorderSide(color: glass ? colors.glassBorder : colors.border),
         ),
       ),
       dialogTheme: DialogTheme(
-        backgroundColor: surfaceColor,
+        backgroundColor: colors.bgElevated,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
@@ -90,7 +94,7 @@ abstract final class AppTheme {
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: glass ? Colors.transparent : colors.bgSurface,
+        backgroundColor: glass ? Colors.transparent : colors.bgElevated,
         surfaceTintColor: Colors.transparent,
         dragHandleColor: colors.border,
         dragHandleSize: const Size(40, 4),
@@ -120,35 +124,44 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: surfaceColor,
+        fillColor: colors.bgSurface,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
           vertical: AppSpacing.sm + 4,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
-          borderSide: BorderSide(color: colors.border),
+          borderSide: BorderSide(color: colors.borderStrong),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
-          borderSide: BorderSide(color: colors.border),
+          borderSide: BorderSide(color: colors.borderStrong),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
           borderSide: BorderSide(color: colors.accent, width: 1.5),
         ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
+          borderSide: BorderSide(color: colors.error, width: 1.5),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
+          borderSide: BorderSide(color: colors.error, width: 1.5),
+        ),
         hintStyle: textTheme.bodyMedium?.copyWith(
           color: colors.textMuted,
           fontSize: 14,
+          fontWeight: FontWeight.w500,
         ),
         helperStyle: textTheme.bodySmall?.copyWith(color: colors.textSecondary),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: colors.accent,
-          foregroundColor: onPrimary,
-          disabledBackgroundColor: colors.accent,
-          disabledForegroundColor: onPrimary,
+          backgroundColor: colors.accentFill,
+          foregroundColor: colors.onAccent,
+          disabledBackgroundColor: colors.accentFill.withValues(alpha: 0.6),
+          disabledForegroundColor: colors.onAccent,
           textStyle: textTheme.labelMedium?.copyWith(
             fontWeight: FontWeight.w600,
             fontSize: 14,
@@ -163,11 +176,12 @@ abstract final class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: colors.textPrimary,
+          backgroundColor: colors.bgSurface,
           textStyle: textTheme.labelMedium?.copyWith(
             fontWeight: FontWeight.w600,
             fontSize: 14,
           ),
-          side: BorderSide(color: colors.border),
+          side: BorderSide(color: colors.borderStrong),
           minimumSize: const Size.fromHeight(AppSpacing.touchMin),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
@@ -186,7 +200,7 @@ abstract final class AppTheme {
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
       ),
-      dividerTheme: DividerThemeData(color: colors.border, thickness: 1),
+      dividerTheme: DividerThemeData(color: colors.divider, thickness: 1),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),

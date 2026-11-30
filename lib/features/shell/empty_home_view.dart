@@ -139,11 +139,11 @@ class EmptyHomeViewState extends State<EmptyHomeView> {
         Text(
           S.emptyHomeTitle,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 20,
             height: 28 / 20,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF0F172A),
+            color: colors.textPrimary,
           ),
         ),
         const SizedBox(height: AppSpacing.xs),

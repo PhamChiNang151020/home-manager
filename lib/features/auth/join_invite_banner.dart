@@ -1,13 +1,18 @@
 import "package:flutter/material.dart";
 import "package:home_manager/core/l10n/strings.dart";
 import "package:home_manager/core/theme/app_color_scheme.dart";
+import "package:home_manager/core/theme/app_spacing.dart";
 import "package:home_manager/core/theme/app_theme.dart";
 
-/// Invite notice above the sign-in card when a pending `?join=` token is stored.
+/// Invite notice above the sign-in column when a pending `?join=` token is stored.
 class JoinInviteBanner extends StatelessWidget {
   const JoinInviteBanner({super.key});
 
   static const Key bannerKey = ValueKey<String>("join_invite_banner");
+  static const double _bannerHeight = 64;
+  static const double _iconSize = 20;
+  static const double _fontSize = 14;
+  static const double _lineHeight = 20 / 14;
 
   @override
   Widget build(BuildContext context) {
@@ -15,26 +20,29 @@ class JoinInviteBanner extends StatelessWidget {
     return SizedBox(
       key: bannerKey,
       width: double.infinity,
-      height: 64,
+      height: _bannerHeight,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: colors.accent.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(12),
+          color: colors.accentTint,
+          borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: 12,
+          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.group_add, size: 20, color: colors.accent),
-              const SizedBox(width: 8),
+              Icon(Icons.group_add, size: _iconSize, color: colors.accent),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   S.joinInviteBanner,
                   style: TextStyle(
                     fontFamily: AppFonts.nunito,
-                    fontSize: 14,
-                    height: 20 / 14,
+                    fontSize: _fontSize,
+                    height: _lineHeight,
                     fontWeight: FontWeight.w600,
                     color: colors.textPrimary,
                   ),

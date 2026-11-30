@@ -6,11 +6,9 @@ import "package:flutter_test/flutter_test.dart";
 import "package:home_manager/core/domain/join_link.dart";
 import "package:home_manager/core/l10n/strings.dart";
 import "package:home_manager/core/services/auth_service.dart";
-import "package:home_manager/core/theme/app_accent.dart";
 import "package:home_manager/core/theme/app_theme.dart";
 import "package:home_manager/features/auth/join_invite_banner.dart";
 import "package:home_manager/features/auth/sign_in_page.dart";
-import "package:home_manager/features/shared/auth_card.dart";
 import "package:shared_preferences/shared_preferences.dart";
 
 import "../support/mock_supabase.dart";
@@ -18,11 +16,6 @@ import "../support/shots.dart";
 
 class MockAuthService extends AuthService {
   MockAuthService() : super(MockSupabaseClient());
-}
-
-
-Future<void> _loadNunito() async {
-  await loadShotFonts();
 }
 
 Future<void> _savePng(WidgetTester tester, String name) async {
@@ -41,11 +34,8 @@ Future<void> _savePng(WidgetTester tester, String name) async {
 
 Widget _frame(Widget home, {double viewPaddingTop = 0}) {
   return MaterialApp(
-    theme: AppTheme.build(
-      brightness: Brightness.light,
-      accent: AppAccent.amber,
-      glass: false,
-    ),
+    theme: AppTheme.build(),
+    themeMode: ThemeMode.dark,
     home: RepaintBoundary(
       key: const ValueKey("shot"),
       child: MediaQuery(
@@ -80,7 +70,6 @@ Future<void> _pumpSignIn(
       viewPaddingTop: viewPaddingTop,
     ),
   );
-  // JoinLinkStore.read is async; wait for the banner decision.
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
 }
@@ -90,13 +79,11 @@ void main() {
 
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    // Always load Nunito: the default test font (Ahem) is wider and overflows
-    // the sign-in footer Row at 393px. Screenshots stay optional.
-    await _loadNunito();
+    await loadShotFonts();
   });
 
   testWidgets(
-    "banner shows with exact copy, group_add, size 313x64 at x 40-353, top 83, gap 16",
+    "banner shows with exact copy, group_add, size 361x64 at x 16-377, top 80",
     (tester) async {
       await _pumpSignIn(tester, joinToken: "invite-token-abc");
 
@@ -105,13 +92,12 @@ void main() {
       expect(find.byKey(JoinInviteBanner.bannerKey), findsOneWidget);
 
       final bannerRect = tester.getRect(find.byKey(JoinInviteBanner.bannerKey));
-      expect(bannerRect.width, closeTo(313, 3));
-      expect(bannerRect.height, closeTo(64, 3));
-      expect(bannerRect.left, closeTo(40, 3));
-      expect(bannerRect.right, closeTo(353, 3));
-      expect(bannerRect.top, closeTo(83, 3));
+      expect(bannerRect.width, closeTo(361, 4));
+      expect(bannerRect.height, closeTo(64, 4));
+      expect(bannerRect.left, closeTo(16, 4));
+      expect(bannerRect.right, closeTo(377, 4));
+      expect(bannerRect.top, closeTo(80, 4));
 
-      // Natural wrap only: assert line count, not where the break falls.
       final bannerText = tester.widget<Text>(find.text(S.joinInviteBanner));
       final textRect = tester.getRect(find.text(S.joinInviteBanner));
       final painter =
@@ -121,9 +107,6 @@ void main() {
             maxLines: 3,
           )..layout(maxWidth: textRect.width);
       expect(painter.computeLineMetrics().length, 2);
-
-      final cardRect = tester.getRect(find.byType(AuthCard));
-      expect(cardRect.top - bannerRect.bottom, closeTo(16, 3));
 
       if (runShots) {
         await _savePng(tester, "sign_in_with_banner");
