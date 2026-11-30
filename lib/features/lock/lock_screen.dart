@@ -4,8 +4,8 @@ import "package:home_manager/core/l10n/strings.dart";
 import "package:home_manager/core/state/lock_controller.dart";
 import "package:home_manager/core/theme/app_color_scheme.dart";
 import "package:home_manager/core/theme/app_spacing.dart";
+import "package:home_manager/core/theme/app_theme.dart";
 import "package:home_manager/core/theme/mobile_viewport.dart";
-import "package:home_manager/features/shared/app_brand_logo.dart";
 
 const kPinLength = 6;
 
@@ -14,6 +14,11 @@ class LockScreen extends StatefulWidget {
 
   final LockController lock;
 
+  static const Key lockIconKey = ValueKey<String>("r0_lock_icon");
+  static const Key pinDotsKey = ValueKey<String>("r0_pin_dots");
+  static const Key pinErrorKey = ValueKey<String>("r0_pin_error");
+  static const Key pinPadKey = ValueKey<String>("r0_pin_pad");
+
   @override
   State<LockScreen> createState() => _LockScreenState();
 }
@@ -21,6 +26,20 @@ class LockScreen extends StatefulWidget {
 class _LockScreenState extends State<LockScreen> {
   String _pin = "";
   String? _error;
+
+  static const double _iconCircle = 56;
+  static const double _iconGlyph = 28;
+  static const double _titleSize = 22;
+  static const double _titleHeight = 28 / 22;
+  static const double _iconToTitleGap = 16;
+  static const double _titleToDotsGap = 24;
+  static const double _dotsToErrorGap = 12;
+  static const double _errorToPadGap = 32;
+  static const double _dotSize = 14;
+  static const double _dotGap = 16;
+  static const double _errorSlot = 20;
+  static const double _errorFont = 14;
+  static const double _errorLine = 20 / 14;
 
   int get _expectedLength => widget.lock.pinLength;
 
@@ -54,45 +73,113 @@ class _LockScreenState extends State<LockScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final showErrorDots = _error != null && _pin.isEmpty;
     return Scaffold(
       backgroundColor: colors.bgBase,
-      body: MobileViewport(
-        child: SafeArea(
-          child: Column(
-            children: [
-              const Spacer(),
-              const AppBrandLogo(size: 56),
-              const SizedBox(height: AppSpacing.lg),
-              Text(
-                S.lockTitle,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(_expectedLength, (i) {
-                  final filled = i < _pin.length;
-                  return Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 6),
-                    width: 12,
-                    height: 12,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: filled ? colors.accent : colors.border,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+            child: MobileViewport(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    key: LockScreen.lockIconKey,
+                    width: _iconCircle,
+                    height: _iconCircle,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: colors.accentTint,
+                      ),
+                      child: Icon(
+                        Icons.lock_rounded,
+                        size: _iconGlyph,
+                        color: colors.accent,
+                      ),
                     ),
-                  );
-                }),
+                  ),
+                  const SizedBox(height: _iconToTitleGap),
+                  Text(
+                    S.lockTitle,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: AppFonts.nunito,
+                      fontSize: _titleSize,
+                      height: _titleHeight,
+                      fontWeight: FontWeight.w700,
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: _titleToDotsGap),
+                  SizedBox(
+                    key: LockScreen.pinDotsKey,
+                    height: _dotSize,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(_expectedLength, (i) {
+                        final filled = i < _pin.length;
+                        final Color fill;
+                        final BorderSide? side;
+                        if (showErrorDots) {
+                          fill = colors.error;
+                          side = null;
+                        } else if (filled) {
+                          fill = colors.accent;
+                          side = null;
+                        } else {
+                          fill = Colors.transparent;
+                          side = BorderSide(
+                            color: colors.borderStrong,
+                            width: 2,
+                          );
+                        }
+                        return Container(
+                          margin: EdgeInsets.only(
+                            left: i == 0 ? 0 : _dotGap / 2,
+                            right: i == _expectedLength - 1 ? 0 : _dotGap / 2,
+                          ),
+                          width: _dotSize,
+                          height: _dotSize,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: fill,
+                            border: side == null ? null : Border.fromBorderSide(side),
+                          ),
+                        );
+                      }),
+                    ),
+                  ),
+                  const SizedBox(height: _dotsToErrorGap),
+                  SizedBox(
+                    key: LockScreen.pinErrorKey,
+                    height: _errorSlot,
+                    child: Center(
+                      child:
+                          _error != null
+                              ? Text(
+                                _error!,
+                                style: TextStyle(
+                                  fontFamily: AppFonts.nunito,
+                                  fontSize: _errorFont,
+                                  height: _errorLine,
+                                  fontWeight: FontWeight.w600,
+                                  color: colors.error,
+                                ),
+                              )
+                              : null,
+                    ),
+                  ),
+                  const SizedBox(height: _errorToPadGap),
+                  PinPad(
+                    key: LockScreen.pinPadKey,
+                    onDigit: _onDigit,
+                    onBackspace: _onBackspace,
+                  ),
+                ],
               ),
-              if (_error != null) ...[
-                const SizedBox(height: AppSpacing.md),
-                Text(_error!, style: TextStyle(color: colors.error)),
-              ],
-              const Spacer(),
-              PinPad(onDigit: _onDigit, onBackspace: _onBackspace),
-              const SizedBox(height: AppSpacing.lg),
-            ],
+            ),
           ),
         ),
       ),
@@ -106,6 +193,14 @@ class PinPad extends StatelessWidget {
   final ValueChanged<String> onDigit;
   final VoidCallback onBackspace;
 
+  static const double keySize = 88;
+  static const double keyHeight = 64;
+  static const double gapH = 24;
+  static const double gapV = 16;
+  static const double keyRadius = 32;
+  static const double digitSize = 24;
+  static const double digitHeight = 32 / 24;
+
   @override
   Widget build(BuildContext context) {
     final keys = [
@@ -114,36 +209,30 @@ class PinPad extends StatelessWidget {
       ["7", "8", "9"],
       ["", "0", "⌫"],
     ];
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      child: Column(
-        children: [
-          for (final row in keys)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: Row(
-                children: [
-                  for (final key in row)
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child:
-                            key.isEmpty
-                                ? const SizedBox(height: 56)
-                                : _PadKey(
-                                  label: key,
-                                  onTap:
-                                      key == "⌫"
-                                          ? onBackspace
-                                          : () => onDigit(key),
-                                ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var r = 0; r < keys.length; r++) ...[
+          if (r > 0) const SizedBox(height: gapV),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var c = 0; c < keys[r].length; c++) ...[
+                if (c > 0) const SizedBox(width: gapH),
+                _PadKey(
+                  label: keys[r][c],
+                  onTap:
+                      keys[r][c].isEmpty
+                          ? null
+                          : keys[r][c] == "⌫"
+                          ? onBackspace
+                          : () => onDigit(keys[r][c]),
+                ),
+              ],
+            ],
+          ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -152,27 +241,59 @@ class _PadKey extends StatelessWidget {
   const _PadKey({required this.label, required this.onTap});
 
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final isDigit = label.isNotEmpty && label != "⌫";
+    final child = Center(
+      child:
+          label.isEmpty
+              ? const SizedBox.shrink()
+              : Text(
+                label,
+                style: TextStyle(
+                  fontFamily: AppFonts.nunito,
+                  fontSize: PinPad.digitSize,
+                  height: PinPad.digitHeight,
+                  fontWeight: FontWeight.w700,
+                  color: colors.textPrimary,
+                ),
+              ),
+    );
+
+    if (!isDigit) {
+      return SizedBox(
+        width: PinPad.keySize,
+        height: PinPad.keyHeight,
+        child:
+            onTap == null
+                ? child
+                : Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: onTap,
+                    borderRadius: BorderRadius.circular(PinPad.keyRadius),
+                    child: child,
+                  ),
+                ),
+      );
+    }
+
     return SizedBox(
-      height: 56,
+      width: PinPad.keySize,
+      height: PinPad.keyHeight,
       child: Material(
         color: colors.bgSurface,
-        borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(PinPad.keyRadius),
+          side: BorderSide(color: colors.border),
+        ),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
-          child: Center(
-            child: Text(
-              label,
-              style: Theme.of(
-                context,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
-            ),
-          ),
+          borderRadius: BorderRadius.circular(PinPad.keyRadius),
+          child: child,
         ),
       ),
     );

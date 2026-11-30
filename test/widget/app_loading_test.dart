@@ -61,8 +61,10 @@ void main() {
       ),
     );
 
-    expect(find.byType(AppLoader), findsOneWidget);
+    // R0 splash: AppBrandLogo + CircularProgressIndicator (not AppLoader).
+    expect(find.byType(AppLoader), findsNothing);
     expect(find.byType(AppBrandLogo), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(find.text(S.appName), findsOneWidget);
     expect(find.text(S.appTagline), findsOneWidget);
   });

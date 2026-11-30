@@ -42,17 +42,8 @@ class HomeManagerApp extends StatelessWidget {
           locale: AppLocale.locale,
           localizationsDelegates: AppLocale.delegates,
           supportedLocales: AppLocale.supportedLocales,
-          theme: AppTheme.build(
-            brightness: Brightness.light,
-            accent: theme.accent,
-            glass: theme.glass,
-          ),
-          darkTheme: AppTheme.build(
-            brightness: Brightness.dark,
-            accent: theme.accent,
-            glass: theme.glass,
-          ),
-          themeMode: theme.mode,
+          theme: AppTheme.build(glass: theme.glass),
+          themeMode: ThemeMode.dark,
           builder: _syncWebThemeColor,
           home: _AppHome(
             session: session,
@@ -81,17 +72,8 @@ class MissingConfigApp extends StatelessWidget {
           locale: AppLocale.locale,
           localizationsDelegates: AppLocale.delegates,
           supportedLocales: AppLocale.supportedLocales,
-          theme: AppTheme.build(
-            brightness: Brightness.light,
-            accent: theme.accent,
-            glass: theme.glass,
-          ),
-          darkTheme: AppTheme.build(
-            brightness: Brightness.dark,
-            accent: theme.accent,
-            glass: theme.glass,
-          ),
-          themeMode: theme.mode,
+          theme: AppTheme.build(glass: theme.glass),
+          themeMode: ThemeMode.dark,
           builder: _syncWebThemeColor,
           home: const MissingConfigPage(),
         );
