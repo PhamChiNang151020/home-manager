@@ -43,9 +43,9 @@ class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
               colors: [
-                colors.bgElevated,
-                colors.border.withValues(alpha: 0.65),
-                colors.bgElevated,
+                colors.surface3,
+                colors.border,
+                colors.surface3,
               ],
               stops: const [0.25, 0.5, 0.75],
               transform: _SlideGradientTransform(offset),
@@ -91,7 +91,7 @@ class SkeletonBox extends StatelessWidget {
         width: width,
         height: height,
         decoration: BoxDecoration(
-          color: colors.bgElevated,
+          color: colors.surface3,
           borderRadius: BorderRadius.circular(borderRadius),
         ),
       ),
@@ -127,7 +127,7 @@ class SkeletonCircle extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: context.appColors.bgElevated,
+          color: context.appColors.surface3,
           shape: BoxShape.circle,
         ),
       ),

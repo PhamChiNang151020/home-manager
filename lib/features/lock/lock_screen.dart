@@ -202,6 +202,19 @@ class PinPad extends StatelessWidget {
   static const double digitSize = 24;
   static const double digitHeight = 32 / 24;
 
+  Widget _buildKey({required String label, required VoidCallback? onTap}) {
+    final key = _PadKey(label: label, onTap: onTap);
+    if (label == "backspace") {
+      return Semantics(
+        button: true,
+        label: S.delete,
+        excludeSemantics: true,
+        child: key,
+      );
+    }
+    return key;
+  }
+
   @override
   Widget build(BuildContext context) {
     const rows = <List<String>>[
@@ -220,7 +233,7 @@ class PinPad extends StatelessWidget {
             children: [
               for (var c = 0; c < rows[r].length; c++) ...[
                 if (c > 0) const SizedBox(width: gapH),
-                _PadKey(
+                _buildKey(
                   label: rows[r][c],
                   onTap:
                       rows[r][c].isEmpty

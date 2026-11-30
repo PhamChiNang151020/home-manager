@@ -2,7 +2,7 @@ import "package:flutter/material.dart";
 import "package:home_manager/core/theme/app_color_scheme.dart";
 import "package:home_manager/core/theme/app_spacing.dart";
 
-/// Bordered surface card: white fill, 1px border, radius 16, no elevation.
+/// Bordered surface card: surface fill, 1px border, radius 16, no elevation.
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
@@ -24,6 +24,7 @@ class AppCard extends StatelessWidget {
     return Material(
       color: colors.bgSurface,
       elevation: 0,
+      shadowColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: radius,
         side: BorderSide(color: colors.border),

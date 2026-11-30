@@ -31,6 +31,17 @@ class AppBottomNav extends StatelessWidget {
   static double heightOf(BuildContext context) =>
       barBodyHeight + safeBottomPaddingOf(context);
 
+  static const double _pillWidth = 48;
+  static const double _pillHeight = 28;
+  static const double _pillRadius = 14;
+  static const double _badgeMinWidth = 18;
+  static const double _badgeHeight = 18;
+  static const double _badgeBorderWidth = 1.5;
+  static const double _badgeFontSize = 10;
+  static const double _labelFontSize = 11;
+  static const double _labelHeight = 16 / 11;
+  static const double _plusIconSize = 24;
+
   void _selectTab(int index) {
     if (index != tabIndex) HapticFeedback.selectionClick();
     onTabSelected(index);
@@ -123,10 +134,9 @@ class _QuickAddButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final onAccent = Theme.of(context).colorScheme.onPrimary;
     return Center(
       child: Material(
-        color: colors.accent,
+        color: colors.accentFill,
         shape: const CircleBorder(),
         elevation: 0,
         child: InkWell(
@@ -135,7 +145,11 @@ class _QuickAddButton extends StatelessWidget {
           child: SizedBox(
             width: AppSpacing.touchMin,
             height: AppSpacing.touchMin,
-            child: Icon(Icons.add, color: onAccent),
+            child: Icon(
+              Icons.add,
+              color: colors.onAccent,
+              size: AppBottomNav._plusIconSize,
+            ),
           ),
         ),
       ),
@@ -174,15 +188,12 @@ class _NavItem extends StatelessWidget {
             children: [
               Container(
                 key: selected ? const ValueKey("nav-pill") : null,
-                width: 48,
-                height: 28,
+                width: AppBottomNav._pillWidth,
+                height: AppBottomNav._pillHeight,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color:
-                      selected
-                          ? colors.accent.withValues(alpha: 0.12)
-                          : Colors.transparent,
-                  borderRadius: BorderRadius.circular(14),
+                  color: selected ? colors.accentTint : Colors.transparent,
+                  borderRadius: BorderRadius.circular(AppBottomNav._pillRadius),
                 ),
                 child: AppIcon(
                   icon,
@@ -198,41 +209,46 @@ class _NavItem extends StatelessWidget {
                     key: const ValueKey("nav-badge"),
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.xs,
-                      vertical: 1,
                     ),
                     decoration: BoxDecoration(
-                      color: colors.error,
+                      color: colors.errorFill,
                       borderRadius: BorderRadius.circular(AppSpacing.sm),
                       border: Border.all(
-                        color: Theme.of(context).colorScheme.onPrimary,
-                        width: 1.5,
+                        color: colors.bgSurface,
+                        width: AppBottomNav._badgeBorderWidth,
                       ),
                     ),
-                    constraints: const BoxConstraints(minWidth: 16, minHeight: 18),
+                    constraints: const BoxConstraints(
+                      minWidth: AppBottomNav._badgeMinWidth,
+                      minHeight: AppBottomNav._badgeHeight,
+                    ),
+                    alignment: Alignment.center,
                     child: Text(
                       badgeCount > 99 ? "99+" : "$badgeCount",
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onPrimary,
-                        fontSize: 10,
+                      style: const TextStyle(
+                        // C13: badge text uses token white (Colors.white).
+                        color: Colors.white,
+                        fontSize: AppBottomNav._badgeFontSize,
                         fontWeight: FontWeight.w700,
                         height: 1,
+                        fontFamily: "Nunito",
                       ),
                     ),
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: labelColor,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              fontSize: 11,
-              height: 16 / 11,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+              fontSize: AppBottomNav._labelFontSize,
+              height: AppBottomNav._labelHeight,
               fontFamily: "Nunito",
             ),
           ),

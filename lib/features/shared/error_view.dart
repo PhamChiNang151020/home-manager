@@ -17,61 +17,82 @@ class ErrorView extends StatelessWidget {
   final String? description;
   final VoidCallback? onRetry;
 
+  static const double _iconRing = 56;
+  static const double _iconSize = 28;
+  static const double _titleSize = 16;
+  static const double _titleHeight = 24 / 16;
+  static const double _bodySize = 14;
+  static const double _bodyHeight = 20 / 14;
+  static const double _retrySize = 16;
+  static const double _retryHeight = 24 / 16;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return AppCard(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 56,
-            height: 56,
+            width: _iconRing,
+            height: _iconRing,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: colors.error.withValues(alpha: 0.10),
+              color: colors.errorTint,
             ),
-            child: Icon(Icons.cloud_off, size: 28, color: colors.error),
+            child: Icon(Icons.cloud_off, size: _iconSize, color: colors.error),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.md),
           Text(
             message,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 16,
-              height: 24 / 16,
+              fontSize: _titleSize,
+              height: _titleHeight,
               fontWeight: FontWeight.w700,
               color: colors.textPrimary,
+              fontFamily: "Nunito",
             ),
           ),
           if (description != null) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               description!,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 14,
-                height: 20 / 14,
+                fontSize: _bodySize,
+                height: _bodyHeight,
+                fontWeight: FontWeight.w500,
                 color: colors.textSecondary,
+                fontFamily: "Nunito",
               ),
             ),
           ],
           if (onRetry != null) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
             SizedBox(
-              height: 48,
+              height: AppSpacing.touchMin,
               width: double.infinity,
               child: OutlinedButton(
                 onPressed: onRetry,
                 style: OutlinedButton.styleFrom(
                   foregroundColor: colors.accent,
-                  side: BorderSide(color: colors.border),
+                  side: BorderSide(color: colors.borderStrong),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
                   ),
                 ),
-                child: const Text(S.retry),
+                child: Text(
+                  S.retry,
+                  style: TextStyle(
+                    fontSize: _retrySize,
+                    height: _retryHeight,
+                    fontWeight: FontWeight.w700,
+                    color: colors.accent,
+                    fontFamily: "Nunito",
+                  ),
+                ),
               ),
             ),
           ],
