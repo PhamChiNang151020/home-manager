@@ -179,7 +179,7 @@ class _AppShellState extends State<AppShell> {
         Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
-            backgroundColor: colors.glass ? Colors.transparent : colors.bgBase,
+            backgroundColor: colors.bgBase,
             surfaceTintColor: Colors.transparent,
             // Hit area x 341–389; circle x 347–383 (10px from screen right).
             actionsPadding: EdgeInsets.zero,

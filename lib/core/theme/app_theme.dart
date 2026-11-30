@@ -59,7 +59,8 @@ abstract final class AppTheme {
         backgroundColor: barColor,
         foregroundColor: colors.textPrimary,
         elevation: 0,
-        scrolledUnderElevation: glass ? 0 : null,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
         centerTitle: false,
         titleTextStyle: textTheme.titleLarge?.copyWith(
           fontSize: 22,

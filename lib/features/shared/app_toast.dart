@@ -12,6 +12,11 @@ const _toastGapAboveNav = AppSpacing.sm; // 8
 /// Bottom inset when there is no bottom nav (Members, etc.): y 754–802 iPhone.
 const _toastBottomWithoutNav = 50.0;
 
+const _toastIconSize = 20.0;
+const _toastFontSize = 14.0;
+const _toastLineHeight = 20 / 14;
+const _toastContentPadY = 14.0;
+
 bool _scaffoldHasBottomNav(BuildContext context) {
   // Prefer the nearest ScaffoldState (body / sheet-under-shell cases).
   final fromOf = Scaffold.maybeOf(context);
@@ -50,7 +55,7 @@ double _toastBottomMargin(BuildContext context) {
 
 /// Floating toast via the nearest [ScaffoldMessenger].
 ///
-/// Dark inverse bar (361×48, #0F172A). Optional action keeps the toast 5s.
+/// Surface [AppColorScheme.toastBg] + border; 1 line = 48, 2 lines = 68.
 void showAppToast(
   BuildContext context,
   String message, {
@@ -113,9 +118,9 @@ void _showOn(
     AppToastKind.info => Icons.info_outline_rounded,
   };
   final iconColor = switch (kind) {
-    AppToastKind.success => const Color(0xFF7DD3A0),
-    AppToastKind.destructive => const Color(0xFFFCA5A5),
-    AppToastKind.info => const Color(0xFFFDBA74),
+    AppToastKind.success => colors.success,
+    AppToastKind.destructive => colors.error,
+    AppToastKind.info => colors.info,
   };
   final hasAction = actionLabel != null && onAction != null;
 
@@ -123,41 +128,53 @@ void _showOn(
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
-        content: SizedBox(
-          height: 48,
+        content: Padding(
+          padding: EdgeInsets.symmetric(
+            vertical: hasAction ? 0 : _toastContentPadY,
+          ),
           child: Row(
+            crossAxisAlignment:
+                hasAction ? CrossAxisAlignment.center : CrossAxisAlignment.start,
             children: [
-              Icon(icon, color: iconColor, size: 20),
-              const SizedBox(width: 8),
+              Icon(icon, color: iconColor, size: _toastIconSize),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   message,
-                  style: const TextStyle(
-                    color: Color(0xFFFFFFFF),
+                  maxLines: hasAction ? 1 : 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: colors.textPrimary,
                     fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                    height: 20 / 14,
+                    fontSize: _toastFontSize,
+                    height: _toastLineHeight,
+                    fontFamily: "Nunito",
                   ),
                 ),
               ),
               if (hasAction)
                 SizedBox(
-                  height: 48,
+                  height: AppSpacing.touchMin,
                   child: TextButton(
                     onPressed: () {
                       messenger.hideCurrentSnackBar();
                       onAction();
                     },
                     style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFFFDBA74),
+                      foregroundColor: colors.accent,
                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                      minimumSize: const Size(48, 48),
+                      minimumSize: const Size(
+                        AppSpacing.touchMin,
+                        AppSpacing.touchMin,
+                      ),
                     ),
                     child: Text(
                       actionLabel,
                       style: const TextStyle(
-                        fontSize: 14,
+                        fontSize: _toastFontSize,
+                        height: _toastLineHeight,
                         fontWeight: FontWeight.w700,
+                        fontFamily: "Nunito",
                       ),
                     ),
                   ),
@@ -168,9 +185,10 @@ void _showOn(
         behavior: SnackBarBehavior.floating,
         elevation: 0,
         duration: Duration(milliseconds: hasAction ? 5000 : 2600),
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: colors.toastBg,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
+          side: BorderSide(color: colors.border),
         ),
         margin: EdgeInsets.fromLTRB(
           AppSpacing.screenHorizontal,
@@ -178,7 +196,7 @@ void _showOn(
           AppSpacing.screenHorizontal,
           bottomMargin,
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       ),
     );
 }
