@@ -327,6 +327,20 @@ abstract final class S {
   static const noPhoto = "Chưa ảnh";
   static const retry = "Thử lại";
   static const settingsHome = "Nhà";
+  static const currentHome = "Nhà hiện tại";
+  static const changeHome = "Đổi nhà";
+  static const createNewHome = "Tạo nhà mới";
+  static const youAreOwner = "Bạn là chủ nhà";
+  static const youAreMember = "Bạn là thành viên";
+  static const noMembersYet = "Chưa có thành viên";
+  static String memberCountRoleLine(int count, {required bool isOwner}) =>
+      "$count thành viên · ${isOwner ? youAreOwner : youAreMember}";
+  static String scheduleMeterDay(int day) => "Đồng hồ ngày $day";
+  static String scheduleSalaryDay(int day) => "Lương ngày $day";
+  static const scheduleNotSet = "Chưa đặt lịch";
+  static String membersSectionCount(int count) => "Thành viên · $count";
+  static const inviteFamily = "Mời người thân";
+  static const homesAndMembers = "Nhà & thành viên";
   static const deleteHome = "Xóa nhà";
   static const deleteHomeConfirm =
       "Xóa nhà này và toàn bộ dữ liệu (điện, nước, chi tiêu, …)? Không thể hoàn tác.";

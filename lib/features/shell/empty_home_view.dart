@@ -43,7 +43,7 @@ class EmptyHomeViewState extends State<EmptyHomeView> {
   static const titleText = "Bạn chưa có nhà";
   static const hintText =
       "Tạo nhà mới, hoặc vào nhà của người thân bằng mã mời.";
-  static const createHomeText = "Tạo nhà mới";
+  static const createHomeText = S.createNewHome;
   static const joinSectionTitle = "Tham gia bằng mã mời";
   static const joinSectionHint = "Nhập mã 6 ký tự do chủ nhà gửi.";
   static const scanQrText = "Quét mã QR";
@@ -233,23 +233,25 @@ class EmptyHomeViewState extends State<EmptyHomeView> {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    // Vertical gaps tuned to mockup 02 web (±4): account 60–126, ring 150–214,
+    // title 226–254, hint 258–298, create 316–368, join card 384–678.
     return ListView(
-      padding: const EdgeInsets.fromLTRB(0, AppSpacing.sm, 0, AppSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(0, 4, 0, AppSpacing.lg),
       children: [
         _AccountCard(email: widget.email),
         const SizedBox(height: AppSpacing.lg),
         Center(
           child: Container(
-            width: 72,
-            height: 72,
+            width: 64,
+            height: 64,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: colors.accentTint,
             ),
-            child: Icon(Icons.home_outlined, size: 36, color: colors.accent),
+            child: Icon(Icons.home_outlined, size: 32, color: colors.accent),
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: 12),
         Text(
           titleText,
           textAlign: TextAlign.center,
@@ -273,9 +275,9 @@ class EmptyHomeViewState extends State<EmptyHomeView> {
             fontFamily: AppFonts.nunito,
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: 18),
         SizedBox(
-          height: 48,
+          height: 52,
           width: double.infinity,
           child: FilledButton.icon(
             onPressed: widget.onAddHome,
@@ -296,7 +298,7 @@ class EmptyHomeViewState extends State<EmptyHomeView> {
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.md),
         _InviteCard(
           code: _code,
           error: _error,
@@ -607,7 +609,7 @@ class InviteCodeBoxes extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final VoidCallback? onTap;
 
-  static const boxSize = Size(47, 48);
+  static const boxSize = Size(47, 52);
   static const gap = 8.0;
 
   @override

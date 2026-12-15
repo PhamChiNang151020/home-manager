@@ -27,6 +27,7 @@ class SettingsTabPage extends StatefulWidget {
     required this.onSelectHome,
     required this.onHomesChanged,
     required this.onSignOut,
+    this.onSelectShellTab,
   });
 
   final Home home;
@@ -37,6 +38,9 @@ class SettingsTabPage extends StatefulWidget {
   final ValueChanged<Home> onSelectHome;
   final VoidCallback onHomesChanged;
   final VoidCallback onSignOut;
+
+  /// When members page bottom-nav picks another shell tab, pop and select it.
+  final ValueChanged<int>? onSelectShellTab;
 
   @override
   State<SettingsTabPage> createState() => _SettingsTabPageState();
@@ -85,14 +89,18 @@ class _SettingsTabPageState extends State<SettingsTabPage> {
   String get _email => widget.user?.email ?? "";
 
   String get _roleLine {
-    final count = _loadingMembers ? "…" : "${_members.length}";
-    final role = widget.home.isOwner ? "Bạn là chủ nhà" : "Bạn là thành viên";
-    return "$count thành viên · $role";
+    if (_loadingMembers) {
+      return "… thành viên · ${widget.home.isOwner ? S.youAreOwner : S.youAreMember}";
+    }
+    return S.memberCountRoleLine(
+      _members.length,
+      isOwner: widget.home.isOwner,
+    );
   }
 
   String get _memberNames {
     if (_loadingMembers) return "…";
-    if (_members.isEmpty) return "Chưa có thành viên";
+    if (_members.isEmpty) return S.noMembersYet;
     return _members
         .map((m) => m.displayName ?? m.email ?? "?")
         .take(3)
@@ -103,9 +111,9 @@ class _SettingsTabPageState extends State<SettingsTabPage> {
     final photo = widget.home.photoDueDay;
     final pay = widget.home.paydayDay;
     final parts = <String>[];
-    if (photo != null) parts.add("Đồng hồ ngày $photo");
-    if (pay != null) parts.add("Lương ngày $pay");
-    if (parts.isEmpty) return "Chưa đặt lịch";
+    if (photo != null) parts.add(S.scheduleMeterDay(photo));
+    if (pay != null) parts.add(S.scheduleSalaryDay(pay));
+    if (parts.isEmpty) return S.scheduleNotSet;
     return parts.join(" · ");
   }
 
@@ -127,17 +135,33 @@ class _SettingsTabPageState extends State<SettingsTabPage> {
     );
   }
 
-  void _openMembers() {
-    Navigator.of(context).push<void>(
-      AppPageRoute<void>(
+  Future<void> _openMembers() async {
+    final tab = await Navigator.of(context).push<int>(
+      AppPageRoute<int>(
         page: SettingsMembersPage(
           key: ValueKey("members-${widget.home.id}"),
           home: widget.home,
           homesApi: widget.homesApi,
           invites: widget.invites,
           currentUserId: widget.user?.id,
+          showShellBottomNav: true,
         ),
       ),
+    );
+    if (tab != null) widget.onSelectShellTab?.call(tab);
+  }
+
+  Widget _tintIcon(IconData icon) {
+    final colors = context.appColors;
+    return Container(
+      width: 40,
+      height: 40,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: colors.accentTint,
+      ),
+      child: Icon(icon, color: colors.accent, size: 22),
     );
   }
 
@@ -148,8 +172,20 @@ class _SettingsTabPageState extends State<SettingsTabPage> {
         _displayName.isNotEmpty ? _displayName[0].toUpperCase() : "?";
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(0, AppSpacing.sm, 0, AppSpacing.lg),
+      // Mockup 09: label "Nhà hiện tại" ~60–80, home card 88–224.
+      padding: const EdgeInsets.fromLTRB(0, 4, 0, AppSpacing.lg),
       children: [
+        Text(
+          S.currentHome,
+          style: TextStyle(
+            fontSize: 12,
+            height: 16 / 12,
+            fontWeight: FontWeight.w600,
+            color: colors.textMuted,
+            fontFamily: AppFonts.nunito,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
         AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -217,7 +253,7 @@ class _SettingsTabPageState extends State<SettingsTabPage> {
                           color: colors.accent,
                         ),
                         label: Text(
-                          "Đổi nhà",
+                          S.changeHome,
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
@@ -248,7 +284,7 @@ class _SettingsTabPageState extends State<SettingsTabPage> {
                           color: colors.accent,
                         ),
                         label: Text(
-                          "Tạo nhà mới",
+                          S.createNewHome,
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
@@ -276,11 +312,8 @@ class _SettingsTabPageState extends State<SettingsTabPage> {
         ListGroup(
           children: [
             ListGroupRow(
-              height: ListGroupRowHeight.h72,
-              leading: Icon(
-                Icons.people_outline_rounded,
-                color: colors.accent,
-              ),
+              height: ListGroupRowHeight.h64,
+              leading: _tintIcon(Icons.people_outline_rounded),
               title: S.members,
               subtitle: _memberNames,
               trailing: Icon(
@@ -290,12 +323,9 @@ class _SettingsTabPageState extends State<SettingsTabPage> {
               onTap: _openMembers,
             ),
             ListGroupRow(
-              height: ListGroupRowHeight.h72,
+              height: ListGroupRowHeight.h64,
               showDivider: false,
-              leading: Icon(
-                Icons.calendar_month_outlined,
-                color: colors.accent,
-              ),
+              leading: _tintIcon(Icons.calendar_month_outlined),
               title: S.settingsSchedule,
               subtitle: _scheduleSubtitle,
               trailing: Icon(
@@ -320,59 +350,64 @@ class _SettingsTabPageState extends State<SettingsTabPage> {
         ),
         const SizedBox(height: AppSpacing.sm),
         AppCard(
-          child: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: colors.accentTint,
-                ),
-                child: Text(
-                  initial,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: colors.accent,
-                    fontFamily: AppFonts.nunito,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          child: SizedBox(
+            height: 64,
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: colors.accentTint,
+                  ),
+                  child: Text(
+                    initial,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: colors.accent,
+                      fontFamily: AppFonts.nunito,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _displayName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 16,
-                        height: 24 / 16,
-                        fontWeight: FontWeight.w700,
-                        color: colors.textPrimary,
-                        fontFamily: AppFonts.nunito,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        _displayName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 16,
+                          height: 24 / 16,
+                          fontWeight: FontWeight.w700,
+                          color: colors.textPrimary,
+                          fontFamily: AppFonts.nunito,
+                        ),
                       ),
-                    ),
-                    Text(
-                      _email,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        height: 16 / 12,
-                        fontWeight: FontWeight.w500,
-                        color: colors.textSecondary,
-                        fontFamily: AppFonts.nunito,
+                      Text(
+                        _email,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          height: 16 / 12,
+                          fontWeight: FontWeight.w500,
+                          color: colors.textSecondary,
+                          fontFamily: AppFonts.nunito,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.md),

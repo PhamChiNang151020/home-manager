@@ -51,8 +51,8 @@ class _AppShellState extends State<AppShell> {
   void _syncHomeBinding() {
     final homeId = widget.session.selected?.id;
     if (homeId == _boundHomeId) return;
+    // Keep the current tab; tab bodies use ValueKey(...-${home.id}) to reload.
     _boundHomeId = homeId;
-    _tab = 0;
   }
 
   void _scheduleJoinedToastIfNeeded(bool hasHome) {
@@ -78,7 +78,7 @@ class _AppShellState extends State<AppShell> {
     setState(() => _pendingJoinedToast = true);
   }
 
-  void _selectHomeAndReset(Home home) {
+  void _selectHome(Home home) {
     widget.session.selectHome(home);
     setState(_syncHomeBinding);
   }
@@ -99,11 +99,12 @@ class _AppShellState extends State<AppShell> {
           homesApi: session.homesApi,
           invites: session.invites,
           user: session.user,
-          onSelectHome: _selectHomeAndReset,
+          onSelectHome: _selectHome,
           onHomesChanged: () async {
             await session.refreshHomes();
             if (mounted) setState(_syncHomeBinding);
           },
+          onSelectShellTab: (index) => setState(() => _tab = index),
           onSignOut: session.signOut,
         );
       case 0:
@@ -142,19 +143,13 @@ class _AppShellState extends State<AppShell> {
                     1 => S.expenses,
                     _ => S.settings,
                   },
-              style:
-                  home == null
-                      ? TextStyle(
-                        fontSize: 20,
-                        height: 28 / 20,
-                        fontWeight: FontWeight.w700,
-                        color: colors.textPrimary,
-                      )
-                      : const TextStyle(
-                        fontSize: 22,
-                        height: 28 / 22,
-                        fontWeight: FontWeight.w700,
-                      ),
+              // Mockup MVP h1 28/36 w800 (02 / 09).
+              style: TextStyle(
+                fontSize: 28,
+                height: 36 / 28,
+                fontWeight: FontWeight.w800,
+                color: colors.textPrimary,
+              ),
             ),
           ),
           body: MobileViewport(

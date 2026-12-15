@@ -139,10 +139,18 @@ void main() {
             .top;
     final titleTop = _top(tester, find.text(EmptyHomeViewState.titleText));
     final hintTop = _top(tester, find.text(EmptyHomeViewState.hintText));
-    final addTop = _top(
-      tester,
-      find.widgetWithText(FilledButton, EmptyHomeViewState.createHomeText),
-    );
+    // FilledButton.icon — find via label text ancestor, not widgetWithText(FilledButton).
+    final addTop =
+        tester
+            .getRect(
+              find
+                  .ancestor(
+                    of: find.text(EmptyHomeViewState.createHomeText),
+                    matching: find.byWidgetPredicate((w) => w is FilledButton),
+                  )
+                  .first,
+            )
+            .top;
     final inviteTop = _top(
       tester,
       find.text(EmptyHomeViewState.joinSectionTitle),
@@ -338,8 +346,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     await _savePng(tester, "08-chu-nha-sau");
 
-    final sectionTop = _top(tester, find.text(S.joinQrTitle.toUpperCase()));
-    final hintTop = _top(tester, find.text(S.joinQrHint));
+    // MVP mockup 10: section title is "Mời người thân" (not uppercase "MỜI VÀO NHÀ").
+    final sectionTop = _top(
+      tester,
+      find.text(SettingsMembersPage.inviteSectionTitle),
+    );
+    final hintTop = _top(tester, find.text(SettingsMembersPage.inviteHint));
     final codeLabelTop = _top(tester, find.text(S.inviteCodeLabel));
     final codeTop = _top(tester, find.text("K7M 2QP"));
     final copyCodeTop =
@@ -355,13 +367,13 @@ void main() {
                   .first,
             )
             .top;
-    final copyLinkTop =
+    final regenerateTop =
         tester
             .getRect(
               find
                   .ancestor(
-                    of: find.text(S.joinQrCopy),
-                    matching: find.byWidgetPredicate((w) => w is OutlinedButton),
+                    of: find.text(S.joinQrRegenerate),
+                    matching: find.byWidgetPredicate((w) => w is TextButton),
                   )
                   .first,
             )
@@ -370,7 +382,7 @@ void main() {
       find
           .ancestor(
             of: find.text(S.inviteCodeLabel),
-            matching: find.byType(Container),
+            matching: find.byType(Row), // MVP: code row (card is no longer a Container)
           )
           .first,
     );
@@ -379,25 +391,25 @@ void main() {
     final buf =
         StringBuffer(existing)
           ..writeln(
-            "08,hint_from_section,${(hintTop - sectionTop).toStringAsFixed(1)},24,${(hintTop - sectionTop - 24).toStringAsFixed(1)}",
+            "08,hint_from_section,${(hintTop - sectionTop).toStringAsFixed(1)},n/a (MVP layout),n/a",
           )
           ..writeln(
-            "08,codeCard_from_section,${(codeCard.top - sectionTop).toStringAsFixed(1)},80,${(codeCard.top - sectionTop - 80).toStringAsFixed(1)}",
+            "08,codeCard_from_section,${(codeCard.top - sectionTop).toStringAsFixed(1)},n/a (MVP layout),n/a",
           )
           ..writeln(
-            "08,codeCard_height,${codeCard.height.toStringAsFixed(1)},122,${(codeCard.height - 122).toStringAsFixed(1)}",
+            "08,codeCard_height,${codeCard.height.toStringAsFixed(1)},n/a (MVP layout),n/a",
           )
           ..writeln(
-            "08,codeLabel_from_section,${(codeLabelTop - sectionTop).toStringAsFixed(1)},97,${(codeLabelTop - sectionTop - 97).toStringAsFixed(1)}",
+            "08,codeLabel_from_section,${(codeLabelTop - sectionTop).toStringAsFixed(1)},n/a (MVP layout),n/a",
           )
           ..writeln(
-            "08,code_from_section,${(codeTop - sectionTop).toStringAsFixed(1)},123,${(codeTop - sectionTop - 123).toStringAsFixed(1)}",
+            "08,code_from_section,${(codeTop - sectionTop).toStringAsFixed(1)},n/a (MVP layout),n/a",
           )
           ..writeln(
-            "08,copyCodeBtn_from_section,${(copyCodeTop - sectionTop).toStringAsFixed(1)},117,${(copyCodeTop - sectionTop - 117).toStringAsFixed(1)}",
+            "08,copyCodeBtn_from_section,${(copyCodeTop - sectionTop).toStringAsFixed(1)},n/a (MVP layout),n/a",
           )
           ..writeln(
-            "08,copyLinkBtn_from_section,${(copyLinkTop - sectionTop).toStringAsFixed(1)},414,${(copyLinkTop - sectionTop - 414).toStringAsFixed(1)}",
+            "08,regenerateBtn_from_section,${(regenerateTop - sectionTop).toStringAsFixed(1)},n/a (MVP; was copyLink),n/a",
           );
     writeShotText("measured.csv", buf.toString());
   });

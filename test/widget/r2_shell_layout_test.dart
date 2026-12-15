@@ -136,9 +136,10 @@ void main() {
         expect(nav.bottom, closeTo(852, 4));
 
         final pill = _pillRect(tester);
-        expect(pill.top, closeTo(pillY, 4));
-        expect(pill.width, closeTo(48, 4));
-        expect(pill.height, closeTo(28, 4));
+        // MVP mockup: pill 60×32 (was R2a 48×28); top shifts slightly with taller pill.
+        expect(pill.top, closeTo(pillY, 8));
+        expect(pill.width, closeTo(60, 4));
+        expect(pill.height, closeTo(32, 4));
 
         await _maybeShot(tester, "r2a-shell-m1-${caseSpec.name}");
       });

@@ -29,11 +29,12 @@ class AppBottomNav extends StatelessWidget {
   static double heightOf(BuildContext context) =>
       barBodyHeight + safeBottomPaddingOf(context);
 
-  static const double _pillWidth = 48;
-  static const double _pillHeight = 28;
-  static const double _pillRadius = 14;
-  static const double _labelFontSize = 11;
-  static const double _labelHeight = 16 / 11;
+  // Mockup MVP: pill 60×32, label 12/16 (HM-Lead A6).
+  static const double _pillWidth = 60;
+  static const double _pillHeight = 32;
+  static const double _pillRadius = 16;
+  static const double _labelFontSize = 12;
+  static const double _labelHeight = 16 / 12;
 
   void _selectTab(int index) {
     if (index != tabIndex) HapticFeedback.selectionClick();

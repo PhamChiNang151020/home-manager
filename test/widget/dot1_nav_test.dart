@@ -331,8 +331,9 @@ void main() {
     expect(item0.width, greaterThan(100));
 
     final pill = tester.getRect(find.byKey(const ValueKey("nav-pill")));
-    expect(pill.width, closeTo(48, 3));
-    expect(pill.height, closeTo(28, 3));
+    // MVP mockup pill 60×32 (HM-Lead A6).
+    expect(pill.width, closeTo(60, 3));
+    expect(pill.height, closeTo(32, 3));
 
     expect(find.text(S.overview), findsWidgets);
     expect(find.text(S.expenses), findsOneWidget);

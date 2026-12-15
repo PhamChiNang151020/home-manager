@@ -14,6 +14,7 @@ import "package:home_manager/core/theme/mobile_viewport.dart";
 import "package:home_manager/features/shared/app_card.dart";
 import "package:home_manager/features/shared/app_loading.dart";
 import "package:home_manager/features/shared/app_toast.dart";
+import "package:home_manager/features/shell/app_bottom_nav.dart";
 import "package:qr_flutter/qr_flutter.dart";
 
 /// Mockup 10 — Nhà & thành viên: danh sách, mã mời + QR, sao chép.
@@ -25,6 +26,7 @@ class SettingsMembersPage extends StatefulWidget {
     required this.invites,
     this.currentUserId,
     this.joinShareUrl,
+    this.showShellBottomNav = false,
   });
 
   final Home home;
@@ -33,8 +35,11 @@ class SettingsMembersPage extends StatefulWidget {
   final String? currentUserId;
   final String? joinShareUrl;
 
-  static const pageTitle = "Nhà & thành viên";
-  static const inviteSectionTitle = "Mời người thân";
+  /// When true, show shell bottom nav (Cài đặt selected); other tabs pop [int].
+  final bool showShellBottomNav;
+
+  static const pageTitle = S.homesAndMembers;
+  static const inviteSectionTitle = S.inviteFamily;
   static const inviteHint =
       "Người thân nhập mã này hoặc quét QR ở màn “Tham gia bằng mã mời” để vào nhà.";
 
@@ -209,14 +214,16 @@ class _SettingsMembersPageState extends State<SettingsMembersPage> {
         appBar: AppBar(
           backgroundColor: colors.bgBase,
           surfaceTintColor: Colors.transparent,
+          centerTitle: false,
+          titleSpacing: 0,
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 SettingsMembersPage.pageTitle,
                 style: TextStyle(
-                  fontSize: 18,
-                  height: 24 / 18,
+                  fontSize: 22,
+                  height: 28 / 22,
                   fontWeight: FontWeight.w700,
                   color: colors.textPrimary,
                   fontFamily: AppFonts.nunito,
@@ -245,12 +252,12 @@ class _SettingsMembersPageState extends State<SettingsMembersPage> {
             ),
             children: [
               Text(
-                "Thành viên · ${_members.length}",
+                S.membersSectionCount(_members.length),
                 style: TextStyle(
-                  fontSize: 12,
-                  height: 16 / 12,
-                  fontWeight: FontWeight.w600,
-                  color: colors.textMuted,
+                  fontSize: 18,
+                  height: 24 / 18,
+                  fontWeight: FontWeight.w700,
+                  color: colors.textPrimary,
                   fontFamily: AppFonts.nunito,
                 ),
               ),
@@ -278,10 +285,10 @@ class _SettingsMembersPageState extends State<SettingsMembersPage> {
                 Text(
                   SettingsMembersPage.inviteSectionTitle,
                   style: TextStyle(
-                    fontSize: 12,
-                    height: 16 / 12,
-                    fontWeight: FontWeight.w600,
-                    color: colors.textMuted,
+                    fontSize: 18,
+                    height: 24 / 18,
+                    fontWeight: FontWeight.w700,
+                    color: colors.textPrimary,
                     fontFamily: AppFonts.nunito,
                   ),
                 ),
@@ -440,6 +447,16 @@ class _SettingsMembersPageState extends State<SettingsMembersPage> {
             ],
           ),
         ),
+        bottomNavigationBar:
+            widget.showShellBottomNav
+                ? AppBottomNav(
+                  tabIndex: 2,
+                  onTabSelected: (index) {
+                    if (index == 2) return;
+                    Navigator.of(context).pop(index);
+                  },
+                )
+                : null,
       ),
     );
   }
@@ -474,7 +491,7 @@ class _MemberTile extends StatelessWidget {
     return Column(
       children: [
         SizedBox(
-          height: 72,
+          height: 64,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             child: Row(
@@ -502,17 +519,45 @@ class _MemberTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 16,
-                          height: 24 / 16,
-                          fontWeight: FontWeight.w700,
-                          color: colors.textPrimary,
-                          fontFamily: AppFonts.nunito,
-                        ),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 16,
+                                height: 24 / 16,
+                                fontWeight: FontWeight.w700,
+                                color: colors.textPrimary,
+                                fontFamily: AppFonts.nunito,
+                              ),
+                            ),
+                          ),
+                          if (isOwner) ...[
+                            const SizedBox(width: 12),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: colors.accentTint,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                S.owner,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: colors.accent,
+                                  fontFamily: AppFonts.nunito,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                       Text(
                         subtitle,
@@ -529,27 +574,7 @@ class _MemberTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (isOwner)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colors.accentTint,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      S.owner,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: colors.accent,
-                        fontFamily: AppFonts.nunito,
-                      ),
-                    ),
-                  )
-                else if (canRemove)
+                if (!isOwner && canRemove)
                   SizedBox(
                     width: 44,
                     height: 44,
