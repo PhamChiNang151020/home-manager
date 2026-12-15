@@ -302,6 +302,12 @@ class _SettingsMembersPageState extends State<SettingsMembersPage> {
                   )
                 else if (joinUrl != null)
                   AppCard(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      AppSpacing.md,
+                      AppSpacing.md,
+                      0,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -326,73 +332,78 @@ class _SettingsMembersPageState extends State<SettingsMembersPage> {
                             ),
                             const SizedBox(width: AppSpacing.md),
                             Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    S.inviteCodeLabel,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      height: 16 / 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: colors.textMuted,
-                                      fontFamily: AppFonts.nunito,
+                              child: SizedBox(
+                                height: 148,
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      S.inviteCodeLabel,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        height: 16 / 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: colors.textMuted,
+                                        fontFamily: AppFonts.nunito,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    displayCode ?? "—",
-                                    style: TextStyle(
-                                      fontSize: 28,
-                                      height: 36 / 28,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 2,
-                                      color: colors.accent,
-                                      fontFamily: AppFonts.nunito,
-                                    ),
-                                  ),
-                                  const SizedBox(height: AppSpacing.sm),
-                                  SizedBox(
-                                    height: 44,
-                                    child: OutlinedButton.icon(
-                                      onPressed:
-                                          _joinBusy || displayCode == null
-                                              ? null
-                                              : () => _copyInviteCode(
-                                                _joinLink!.code!,
-                                              ),
-                                      icon: Icon(
-                                        Icons.content_copy,
-                                        size: 18,
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      displayCode ?? "—",
+                                      style: TextStyle(
+                                        fontSize: 28,
+                                        height: 36 / 28,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 2,
                                         color: colors.accent,
+                                        fontFamily: AppFonts.nunito,
                                       ),
-                                      label: Text(
-                                        S.inviteCodeCopy,
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w700,
+                                    ),
+                                    const SizedBox(height: AppSpacing.sm),
+                                    SizedBox(
+                                      height: 44,
+                                      child: OutlinedButton.icon(
+                                        onPressed:
+                                            _joinBusy || displayCode == null
+                                                ? null
+                                                : () => _copyInviteCode(
+                                                  _joinLink!.code!,
+                                                ),
+                                        icon: Icon(
+                                          Icons.content_copy,
+                                          size: 18,
                                           color: colors.accent,
-                                          fontFamily: AppFonts.nunito,
                                         ),
-                                      ),
-                                      style: OutlinedButton.styleFrom(
-                                        side: BorderSide(
-                                          color: colors.borderStrong,
+                                        label: Text(
+                                          S.inviteCodeCopy,
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w700,
+                                            color: colors.accent,
+                                            fontFamily: AppFonts.nunito,
+                                          ),
                                         ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            AppSpacing.inputRadius,
+                                        style: OutlinedButton.styleFrom(
+                                          side: BorderSide(
+                                            color: colors.borderStrong,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(
+                                              AppSpacing.inputRadius,
+                                            ),
                                           ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: AppSpacing.md),
+                        const SizedBox(height: 12),
                         Text(
                           SettingsMembersPage.inviteHint,
                           style: TextStyle(
@@ -403,7 +414,6 @@ class _SettingsMembersPageState extends State<SettingsMembersPage> {
                             fontFamily: AppFonts.nunito,
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.sm),
                         Align(
                           alignment: Alignment.centerLeft,
                           child: TextButton.icon(
@@ -423,7 +433,10 @@ class _SettingsMembersPageState extends State<SettingsMembersPage> {
                               ),
                             ),
                             style: TextButton.styleFrom(
-                              minimumSize: const Size(48, 44),
+                              padding: const EdgeInsets.only(bottom: 18),
+                              minimumSize: const Size(0, 44),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              alignment: Alignment.topLeft,
                             ),
                           ),
                         ),
