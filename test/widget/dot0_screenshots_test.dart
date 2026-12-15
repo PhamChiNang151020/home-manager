@@ -353,7 +353,7 @@ void main() {
     );
     final hintTop = _top(tester, find.text(SettingsMembersPage.inviteHint));
     final codeLabelTop = _top(tester, find.text(S.inviteCodeLabel));
-    final codeTop = _top(tester, find.text("K7M 2QP"));
+    final codeTop = _top(tester, find.text("K7M2QP"));
     final copyCodeTop =
         tester
             .getRect(

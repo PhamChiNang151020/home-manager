@@ -1,6 +1,5 @@
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
-import "package:home_manager/core/domain/invite_code.dart";
 import "package:home_manager/core/domain/join_link.dart";
 import "package:home_manager/core/l10n/strings.dart";
 import "package:home_manager/core/models/home.dart";
@@ -205,7 +204,7 @@ class _SettingsMembersPageState extends State<SettingsMembersPage> {
     final displayCode =
         _joinLink?.code == null || _joinLink!.code!.isEmpty
             ? null
-            : InviteCode.formatDisplay(_joinLink!.code!);
+            : _joinLink!.code!;
 
     return LoadingOverlay(
       loading: _joinBusy || _removing,
@@ -355,7 +354,7 @@ class _SettingsMembersPageState extends State<SettingsMembersPage> {
                                         fontSize: 28,
                                         height: 36 / 28,
                                         fontWeight: FontWeight.w800,
-                                        letterSpacing: 2,
+                                        letterSpacing: 6,
                                         color: colors.accent,
                                         fontFamily: AppFonts.nunito,
                                       ),

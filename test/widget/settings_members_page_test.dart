@@ -85,7 +85,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(QrImageView), findsOneWidget);
-    expect(find.text("K7M 2QP"), findsOneWidget);
+    expect(find.text("K7M2QP"), findsOneWidget);
     expect(find.text(S.inviteCodeCopy), findsOneWidget);
     expect(find.text(S.joinQrRegenerate), findsOneWidget);
     expect(find.text(SettingsMembersPage.pageTitle), findsOneWidget);
