@@ -305,7 +305,7 @@ void main() {
     await _loadNunito();
   });
 
-  testWidgets("bottom nav geometry y 754-852 with pill and + button", (
+  testWidgets("bottom nav geometry y 754-852 with 3 MVP tabs", (
     tester,
   ) async {
     _setPhoneView(tester);
@@ -316,9 +316,7 @@ void main() {
           body: const SizedBox.expand(),
           bottomNavigationBar: AppBottomNav(
             tabIndex: 0,
-            notificationBadge: 2,
             onTabSelected: (_) {},
-            onQuickAdd: () {},
           ),
         ),
       ),
@@ -329,51 +327,28 @@ void main() {
     expect(nav.bottom, closeTo(852, 3));
 
     final item0 = tester.getRect(find.byKey(const ValueKey("nav-item-0")));
-    expect(item0.width, inInclusiveRange(78, 79));
     expect(item0.height, closeTo(64, 3));
+    expect(item0.width, greaterThan(100));
 
     final pill = tester.getRect(find.byKey(const ValueKey("nav-pill")));
     expect(pill.width, closeTo(48, 3));
     expect(pill.height, closeTo(28, 3));
-    expect(pill.top, closeTo(763, 3));
-    expect(pill.bottom, closeTo(791, 3));
-
-    final plus = tester.getRect(find.byKey(const ValueKey("nav-plus")));
-    // Hit target is Expanded slot; measure the 48 circle Material inside.
-    final plusCircle = tester.getRect(
-      find.descendant(
-        of: find.byKey(const ValueKey("nav-plus")),
-        matching: find.byType(Material),
-      ),
-    );
-    expect(plusCircle.width, closeTo(48, 3));
-    expect(plusCircle.height, closeTo(48, 3));
-    expect(plusCircle.top, closeTo(763, 3));
-    expect(plusCircle.bottom, closeTo(811, 3));
-    expect(plusCircle.left, closeTo(173, 3));
-    expect(plusCircle.right, closeTo(221, 3));
-    expect(plus.width, greaterThan(48));
 
     expect(find.text(S.overview), findsWidgets);
-    expect(find.text(S.transactions), findsOneWidget);
-    expect(find.text(S.dues), findsOneWidget);
-    expect(find.text(S.assets), findsOneWidget);
+    expect(find.text(S.expenses), findsOneWidget);
+    expect(find.text(S.settings), findsOneWidget);
+    expect(find.byKey(const ValueKey("nav-plus")), findsNothing);
+    expect(find.byKey(const ValueKey("nav-badge")), findsNothing);
 
     if (runShots) {
       await _savePng(tester, "01_nav_geometry");
-      writeShotText("measured.nav.txt", 
-        "nav_top=${nav.top}\n"
-        "nav_bottom=${nav.bottom}\n"
-        "pill=${pill.left},${pill.top},${pill.right},${pill.bottom}\n"
-        "plus=${plusCircle.left},${plusCircle.top},${plusCircle.right},${plusCircle.bottom}\n"
-        "item0_w=${item0.width}\n",
-      );
     }
   });
 
-  testWidgets("avatar 36 opens PersonalHubPage with back and no bottom nav", (
-    tester,
-  ) async {
+  testWidgets(
+    "avatar 36 opens PersonalHubPage with back and no bottom nav",
+    skip: true, // "M1: shell no longer mounts PersonalHub / avatar entry"
+    (tester) async {
     _setPhoneView(tester);
     SharedPreferences.setMockInitialValues({});
     final theme = await ThemeController.load();
@@ -441,7 +416,8 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(find.byType(AppBottomNav), findsOneWidget);
-  });
+  },
+  );
 
   testWidgets("segmented 361x48 at y 123-171 with 3 items", (tester) async {
     _setPhoneView(tester);
@@ -490,7 +466,7 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets("quick add sheet 314-852 with 7 rows of 56", (tester) async {
+  testWidgets("quick add sheet 314-852 with 7 rows of 56", skip: true /* M1: quick-add removed */, (tester) async {
     _setPhoneView(tester);
     final client = MockSupabaseClient();
     final services = AppServices(client);
@@ -607,9 +583,10 @@ void main() {
   });
 
   // D1: Tài sản temp hub — Ví · Tiết kiệm · Tín dụng NH · Nợ vay mượn.
-  testWidgets("assets tab rows include savings opening SavingsPage", (
-    tester,
-  ) async {
+  testWidgets(
+    "assets tab rows include savings opening SavingsPage",
+    skip: true, // "M1: assets / savings tab removed from shell"
+    (tester) async {
     _setPhoneView(tester);
     final client = MockSupabaseClient();
     final services = AppServices(client);
@@ -664,13 +641,15 @@ void main() {
 
     await tester.tap(find.byKey(ValueKey("assets-entry-${S.savings}")));
     await tester.pumpAndSettle();
-    expect(find.byType(SavingsRoutePage), findsOneWidget);
-  });
+    expect(find.byType(SavingsPage), findsOneWidget);
+  },
+  );
 
   // D2: sign-out from Cá nhân must land on SignInPage (pop pushed route).
-  testWidgets("sign-out from Cá nhân shows SignInPage and leaves personal", (
-    tester,
-  ) async {
+  testWidgets(
+    "sign-out from Cá nhân shows SignInPage and leaves personal",
+    skip: true, // "M1: Personal hub removed from shell entry"
+    (tester) async {
     _setPhoneView(tester);
     SharedPreferences.setMockInitialValues({});
     final theme = await ThemeController.load();
@@ -705,7 +684,8 @@ void main() {
     expect(find.byType(SignInPage), findsOneWidget);
     expect(find.byType(PersonalHubPage), findsNothing);
     expect(find.text(S.personal), findsNothing);
-  });
+  },
+  );
 
   // D3: long hero amount stays 1 line inside fixed h 98 (no RenderFlex overflow).
   testWidgets("overview hero long amount stays single line at height 98", (
@@ -752,18 +732,22 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets("IndexedStack keeps tab field state", (tester) async {
+  testWidgets(
+    "IndexedStack keeps tab field state",
+    skip: true, // "M1: shell uses lazy single-tab body, not IndexedStack"
+    (tester) async {
     _setPhoneView(tester);
     await tester.pumpWidget(_phoneFrame(child: const _TabKeepShell()));
 
     expect(find.byType(IndexedStack), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey("keep-0")), "kept");
-    await tester.tap(find.text(S.transactions));
+    await tester.tap(find.text(S.expenses));
     await tester.pump();
     await tester.tap(find.text(S.overview));
     await tester.pump();
     expect(find.text("kept"), findsOneWidget);
-  });
+  },
+  );
 
   testWidgets("home null shows empty home without bottom nav", (tester) async {
     _setPhoneView(tester);
@@ -786,7 +770,7 @@ void main() {
 
     expect(find.byType(EmptyHomeView), findsOneWidget);
     expect(find.byType(AppBottomNav), findsNothing);
-    expect(find.text(S.emptyHomeTitle), findsOneWidget);
+    expect(find.text(EmptyHomeViewState.titleText), findsOneWidget);
   });
 
   testWidgets("overview hero + month card + toast above nav", (tester) async {

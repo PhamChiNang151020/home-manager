@@ -30,7 +30,6 @@ void main() {
             bottomNavigationBar: AppBottomNav(
               tabIndex: 0,
               onTabSelected: (_) {},
-              onQuickAdd: () {},
             ),
           ),
         ),
@@ -42,8 +41,9 @@ void main() {
         AppSpacing.touchMin + AppSpacing.md + 34,
       );
       expect(find.text(S.overview), findsOneWidget);
-      expect(find.text(S.dues), findsOneWidget);
-      expect(find.text(S.assets), findsOneWidget);
+      expect(find.text(S.expenses), findsOneWidget);
+      expect(find.text(S.settings), findsOneWidget);
+      expect(find.byKey(const ValueKey("nav-plus")), findsNothing);
     } finally {
       debugDefaultTargetPlatformOverride = null;
     }
@@ -79,7 +79,6 @@ void main() {
           bottomNavigationBar: AppBottomNav(
             tabIndex: 0,
             onTabSelected: (index) => selected = index,
-            onQuickAdd: () {},
           ),
         ),
       ),
@@ -88,8 +87,8 @@ void main() {
     await tester.tap(find.text(S.overview));
     expect(hapticCalls, isEmpty);
 
-    await tester.tap(find.text(S.assets));
-    expect(selected, 3);
+    await tester.tap(find.text(S.settings));
+    expect(selected, 2);
     expect(hapticCalls, hasLength(1));
   });
 }

@@ -12,7 +12,6 @@ import "package:home_manager/core/theme/app_theme.dart";
 import "package:home_manager/core/theme/pwa_viewport_scope.dart";
 import "package:home_manager/features/auth/set_new_password_page.dart";
 import "package:home_manager/features/auth/sign_in_page.dart";
-import "package:home_manager/features/lock/lock_screen.dart";
 import "package:home_manager/features/shared/app_loading.dart";
 import "package:home_manager/features/shell/app_shell.dart";
 import "package:supabase_flutter/supabase_flutter.dart";
@@ -170,9 +169,9 @@ class _AppHomeState extends State<_AppHome> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final session = widget.session;
-    final lock = widget.lock;
+    // PIN lock remains in codebase but is not mounted (M1 MVP).
     return AnimatedBuilder(
-      animation: Listenable.merge([session, lock]),
+      animation: session,
       builder: (context, _) {
         if (session.loading && session.user == null) {
           return const BrandedLoadingScreen();
@@ -189,13 +188,8 @@ class _AppHomeState extends State<_AppHome> with WidgetsBindingObserver {
             error: session.error,
           );
         }
-        if (lock.isLocked) {
-          return LockScreen(lock: lock);
-        }
         return AppShell(
           session: session,
-          theme: widget.theme,
-          lock: lock,
           services: widget.services,
         );
       },

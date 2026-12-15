@@ -40,8 +40,9 @@ void main() {
 
     expect(find.text(S.signedInLabel), findsOneWidget);
     expect(find.text("nang.pham@gmail.com"), findsOneWidget);
-    expect(find.text(S.emptyHomeTitle), findsOneWidget);
-    expect(find.text(S.receiveInvite), findsOneWidget);
+    expect(find.text(EmptyHomeViewState.titleText), findsOneWidget);
+    expect(find.text(EmptyHomeViewState.joinSectionTitle), findsOneWidget);
+    expect(find.text(EmptyHomeViewState.scanQrText), findsOneWidget);
     expect(find.text(S.enterHome), findsOneWidget);
 
     final enter = tester.widget<FilledButton>(
@@ -237,7 +238,8 @@ void main() {
     );
     expect(button.onPressed, isNull);
     final bg = button.style?.backgroundColor?.resolve({WidgetState.disabled});
-    expect(bg?.a, closeTo(0.6, 0.001));
+    expect(bg, isNotNull);
+    expect(bg!.a, closeTo(0.6, 0.001));
 
     gate.complete();
     await tester.pump();

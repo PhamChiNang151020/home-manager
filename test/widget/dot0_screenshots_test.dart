@@ -137,17 +137,23 @@ void main() {
                   .first,
             )
             .top;
-    final titleTop = _top(tester, find.text(S.emptyHomeTitle));
-    final hintTop = _top(tester, find.text(S.emptyHomeHint));
-    final addTop = _top(tester, find.widgetWithText(FilledButton, S.addHome));
-    final inviteTop = _top(tester, find.text(S.receiveInvite));
+    final titleTop = _top(tester, find.text(EmptyHomeViewState.titleText));
+    final hintTop = _top(tester, find.text(EmptyHomeViewState.hintText));
+    final addTop = _top(
+      tester,
+      find.widgetWithText(FilledButton, EmptyHomeViewState.createHomeText),
+    );
+    final inviteTop = _top(
+      tester,
+      find.text(EmptyHomeViewState.joinSectionTitle),
+    );
     final enterTop = _top(
       tester,
       find.widgetWithText(FilledButton, S.enterHome),
     );
     final signOutTop = _top(
       tester,
-      find.widgetWithText(OutlinedButton, S.signOut),
+      find.widgetWithText(TextButton, S.signOut),
     );
 
     final lines = StringBuffer()

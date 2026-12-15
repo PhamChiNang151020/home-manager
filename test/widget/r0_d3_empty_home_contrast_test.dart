@@ -2,7 +2,6 @@ import "dart:math" as math;
 
 import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
-import "package:home_manager/core/l10n/strings.dart";
 import "package:home_manager/core/theme/app_color_scheme.dart";
 import "package:home_manager/core/theme/app_theme.dart";
 import "package:home_manager/features/shell/empty_home_view.dart";
@@ -52,7 +51,7 @@ void main() {
     );
     await tester.pump();
 
-    final title = tester.widget<Text>(find.text(S.emptyHomeTitle));
+    final title = tester.widget<Text>(find.text(EmptyHomeViewState.titleText));
     final color = title.style?.color;
     expect(color, isNotNull);
     final colors = AppColorScheme.dark();
