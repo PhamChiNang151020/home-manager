@@ -29,10 +29,12 @@ class AppBottomNav extends StatelessWidget {
   static double heightOf(BuildContext context) =>
       barBodyHeight + safeBottomPaddingOf(context);
 
-  // Mockup MVP: pill 60×32, label 12/16 (HM-Lead A6).
+  // Mockup MVP: pill 60×32 at y 799–831 (web bar 788–852), label 12/16.
   static const double _pillWidth = 60;
   static const double _pillHeight = 32;
   static const double _pillRadius = 16;
+  /// Offset from bar body top so pill.top = navTop + 11 (web 799 / non-web 765).
+  static const double _pillTopInset = 11;
   static const double _labelFontSize = 12;
   static const double _labelHeight = 16 / 12;
 
@@ -119,38 +121,41 @@ class _NavItem extends StatelessWidget {
     final labelColor = selected ? colors.accent : colors.textMuted;
     return InkWell(
       onTap: onTap,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            key: selected ? const ValueKey("nav-pill") : null,
-            width: AppBottomNav._pillWidth,
-            height: AppBottomNav._pillHeight,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: selected ? colors.accentTint : Colors.transparent,
-              borderRadius: BorderRadius.circular(AppBottomNav._pillRadius),
+      child: Padding(
+        padding: const EdgeInsets.only(top: AppBottomNav._pillTopInset),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Container(
+              key: selected ? const ValueKey("nav-pill") : null,
+              width: AppBottomNav._pillWidth,
+              height: AppBottomNav._pillHeight,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: selected ? colors.accentTint : Colors.transparent,
+                borderRadius: BorderRadius.circular(AppBottomNav._pillRadius),
+              ),
+              child: AppIcon(
+                icon,
+                size: 24,
+                color: selected ? colors.accent : colors.textMuted,
+              ),
             ),
-            child: AppIcon(
-              icon,
-              size: 24,
-              color: selected ? colors.accent : colors.textMuted,
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: labelColor,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                fontSize: AppBottomNav._labelFontSize,
+                height: AppBottomNav._labelHeight,
+                fontFamily: "Nunito",
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: labelColor,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-              fontSize: AppBottomNav._labelFontSize,
-              height: AppBottomNav._labelHeight,
-              fontFamily: "Nunito",
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -114,7 +114,8 @@ void main() {
 
         final appBarBottom = isWeb ? 56.0 : 115.0;
         final navTop = isWeb ? 788.0 : 754.0;
-        final pillY = isWeb ? 796.0 : 762.0;
+        // MVP mockup: pill 60×32 at y 799–831 (web); non-web +3 vs old 762.
+        final pillY = isWeb ? 799.0 : 765.0;
 
         final appBar = tester.getRect(find.byType(AppBar));
         expect(appBar.left, closeTo(0, 4));
@@ -136,8 +137,7 @@ void main() {
         expect(nav.bottom, closeTo(852, 4));
 
         final pill = _pillRect(tester);
-        // MVP mockup: pill 60×32 (was R2a 48×28); top shifts slightly with taller pill.
-        expect(pill.top, closeTo(pillY, 8));
+        expect(pill.top, closeTo(pillY, 4));
         expect(pill.width, closeTo(60, 4));
         expect(pill.height, closeTo(32, 4));
 

@@ -319,7 +319,7 @@ class _SettingsMembersPageState extends State<SettingsMembersPage> {
                                 padding: const EdgeInsets.all(8),
                                 child: QrImageView(
                                   data: joinUrl,
-                                  size: 120,
+                                  size: 132,
                                   backgroundColor: Colors.white,
                                 ),
                               ),
