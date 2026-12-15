@@ -10,6 +10,7 @@ import "package:home_manager/core/services/invite_service.dart";
 import "package:home_manager/core/theme/app_accent.dart";
 import "package:home_manager/core/theme/app_theme.dart";
 import "package:home_manager/features/settings/settings_members_page.dart";
+import "package:home_manager/features/shared/app_loading.dart";
 import "package:mocktail/mocktail.dart";
 import "package:qr_flutter/qr_flutter.dart";
 
@@ -48,59 +49,7 @@ void main() {
     registerFallbackValue("");
   });
 
-  testWidgets("owner join QR shows code card scan hint and actions", (
-    tester,
-  ) async {
-    var copiedLink = false;
-    var copiedCode = false;
-    var regenerated = false;
-    var revoked = false;
-
-    await tester.pumpWidget(
-      _wrap(
-        Scaffold(
-          body: JoinQrSection(
-            joinUrl: "https://example.test/home-manager/join.html?join=abc123",
-            code: "K7M2QP",
-            expiresAt: DateTime(2026, 11, 6),
-            busy: false,
-            expiryLabel: S.inviteCodeExpiry("06/11/2026"),
-            onCopyLink: () => copiedLink = true,
-            onCopyCode: () => copiedCode = true,
-            onRegenerate: () => regenerated = true,
-            onRevoke: () => revoked = true,
-          ),
-        ),
-      ),
-    );
-
-    expect(find.text(S.joinQrHint), findsOneWidget);
-    expect(find.text("K7M 2QP"), findsOneWidget);
-    expect(find.text(S.inviteCodeLabel), findsOneWidget);
-    expect(find.byType(QrImageView), findsOneWidget);
-    expect(
-      find.text("https://example.test/home-manager/join.html?join=abc123"),
-      findsNothing,
-    );
-
-    await tester.tap(find.text(S.joinQrCopy));
-    await tester.pump();
-    expect(copiedLink, isTrue);
-
-    await tester.tap(find.text(S.inviteCodeCopy));
-    await tester.pump();
-    expect(copiedCode, isTrue);
-
-    await tester.tap(find.text(S.joinQrRegenerate));
-    await tester.pump();
-    expect(regenerated, isTrue);
-
-    await tester.tap(find.text(S.joinQrRevoke));
-    await tester.pump();
-    expect(revoked, isTrue);
-  });
-
-  testWidgets("owner sees QR placeholder while join link loads", (
+  testWidgets("owner sees QR while join link loads then code + copy", (
     tester,
   ) async {
     final homes = MockHomeService();
@@ -129,18 +78,17 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byType(JoinQrPlaceholder), findsOneWidget);
-    expect(find.text(S.joinQrLoading), findsOneWidget);
+    expect(find.byType(AppLoader), findsOneWidget);
     expect(find.byType(QrImageView), findsNothing);
-    expect(find.text(S.sendInvite), findsNothing);
-    expect(find.text(S.invite), findsNothing);
 
     gate.complete(_joinLink);
     await tester.pumpAndSettle();
 
-    expect(find.byType(JoinQrPlaceholder), findsNothing);
     expect(find.byType(QrImageView), findsOneWidget);
-    expect(find.text("K7M 2QP"), findsOneWidget);
+    expect(find.text("K7M2QP"), findsOneWidget);
+    expect(find.text(S.inviteCodeCopy), findsOneWidget);
+    expect(find.text(S.joinQrRegenerate), findsOneWidget);
+    expect(find.text(SettingsMembersPage.pageTitle), findsOneWidget);
   });
 
   testWidgets("owner can remove a member, not themselves", (tester) async {

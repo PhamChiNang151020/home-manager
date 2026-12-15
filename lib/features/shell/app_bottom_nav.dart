@@ -8,21 +8,19 @@ import "package:home_manager/core/theme/safe_bottom_padding.dart";
 import "package:home_manager/features/shared/app_asset_icon.dart";
 import "package:home_manager/features/shared/app_glass_surface.dart";
 
-/// Custom 5-slot bottom bar: Overview | Transactions | (+) | Due | Assets.
+/// MVP bottom bar: Tổng quan · Chi tiêu · Cài đặt (no center +, no badge).
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
     super.key,
     required this.tabIndex,
     required this.onTabSelected,
-    required this.onQuickAdd,
-    this.notificationBadge = 0,
+    VoidCallback? onQuickAdd,
+    int notificationBadge = 0,
   });
 
-  /// Index into the 4 content tabs (0..3). The center + is not a tab.
+  /// Index into the 3 content tabs (0..2).
   final int tabIndex;
   final ValueChanged<int> onTabSelected;
-  final VoidCallback onQuickAdd;
-  final int notificationBadge;
 
   /// Visible bar block above the home-indicator inset (64).
   static const barBodyHeight = AppSpacing.touchMin + AppSpacing.md; // 64
@@ -31,25 +29,18 @@ class AppBottomNav extends StatelessWidget {
   static double heightOf(BuildContext context) =>
       barBodyHeight + safeBottomPaddingOf(context);
 
-  static const double _pillWidth = 48;
-  static const double _pillHeight = 28;
-  static const double _pillRadius = 14;
-  static const double _badgeMinWidth = 18;
-  static const double _badgeHeight = 18;
-  static const double _badgeBorderWidth = 1.5;
-  static const double _badgeFontSize = 10;
-  static const double _labelFontSize = 11;
-  static const double _labelHeight = 16 / 11;
-  static const double _plusIconSize = 24;
+  // Mockup MVP: pill 60×32 at y 799–831 (web bar 788–852), label 12/16.
+  static const double _pillWidth = 60;
+  static const double _pillHeight = 32;
+  static const double _pillRadius = 16;
+  /// Offset from bar body top so pill.top = navTop + 11 (web 799 / non-web 765).
+  static const double _pillTopInset = 11;
+  static const double _labelFontSize = 12;
+  static const double _labelHeight = 16 / 12;
 
   void _selectTab(int index) {
     if (index != tabIndex) HapticFeedback.selectionClick();
     onTabSelected(index);
-  }
-
-  void _quickAdd() {
-    HapticFeedback.selectionClick();
-    onQuickAdd();
   }
 
   @override
@@ -79,34 +70,18 @@ class AppBottomNav extends StatelessWidget {
                 child: _NavItem(
                   key: const ValueKey("nav-item-1"),
                   icon: AppIcons.expenses,
-                  label: S.transactions,
+                  label: S.expenses,
                   selected: tabIndex == 1,
                   onTap: () => _selectTab(1),
                 ),
               ),
               Expanded(
-                child: _QuickAddButton(
-                  key: const ValueKey("nav-plus"),
-                  onTap: _quickAdd,
-                ),
-              ),
-              Expanded(
                 child: _NavItem(
                   key: const ValueKey("nav-item-2"),
-                  icon: Icons.event_available_rounded,
-                  label: S.dues,
+                  icon: AppIcons.settings,
+                  label: S.settings,
                   selected: tabIndex == 2,
                   onTap: () => _selectTab(2),
-                  badgeCount: notificationBadge,
-                ),
-              ),
-              Expanded(
-                child: _NavItem(
-                  key: const ValueKey("nav-item-3"),
-                  icon: Icons.account_balance_wallet_outlined,
-                  label: S.assets,
-                  selected: tabIndex == 3,
-                  onTap: () => _selectTab(3),
                 ),
               ),
             ],
@@ -126,37 +101,6 @@ class AppBottomNav extends StatelessWidget {
   }
 }
 
-class _QuickAddButton extends StatelessWidget {
-  const _QuickAddButton({super.key, required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    return Center(
-      child: Material(
-        color: colors.accentFill,
-        shape: const CircleBorder(),
-        elevation: 0,
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: SizedBox(
-            width: AppSpacing.touchMin,
-            height: AppSpacing.touchMin,
-            child: Icon(
-              Icons.add,
-              color: colors.onAccent,
-              size: AppBottomNav._plusIconSize,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _NavItem extends StatelessWidget {
   const _NavItem({
     super.key,
@@ -164,14 +108,12 @@ class _NavItem extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
-    this.badgeCount = 0,
   });
 
   final IconData icon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  final int badgeCount;
 
   @override
   Widget build(BuildContext context) {
@@ -179,80 +121,41 @@ class _NavItem extends StatelessWidget {
     final labelColor = selected ? colors.accent : colors.textMuted;
     return InkWell(
       onTap: onTap,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.center,
-            children: [
-              Container(
-                key: selected ? const ValueKey("nav-pill") : null,
-                width: AppBottomNav._pillWidth,
-                height: AppBottomNav._pillHeight,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: selected ? colors.accentTint : Colors.transparent,
-                  borderRadius: BorderRadius.circular(AppBottomNav._pillRadius),
-                ),
-                child: AppIcon(
-                  icon,
-                  size: 24,
-                  color: selected ? colors.accent : colors.textMuted,
-                ),
+      child: Padding(
+        padding: const EdgeInsets.only(top: AppBottomNav._pillTopInset),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Container(
+              key: selected ? const ValueKey("nav-pill") : null,
+              width: AppBottomNav._pillWidth,
+              height: AppBottomNav._pillHeight,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: selected ? colors.accentTint : Colors.transparent,
+                borderRadius: BorderRadius.circular(AppBottomNav._pillRadius),
               ),
-              if (badgeCount > 0)
-                Positioned(
-                  right: -2,
-                  top: -4,
-                  child: Container(
-                    key: const ValueKey("nav-badge"),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xs,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colors.errorFill,
-                      borderRadius: BorderRadius.circular(AppSpacing.sm),
-                      border: Border.all(
-                        color: colors.bgSurface,
-                        width: AppBottomNav._badgeBorderWidth,
-                      ),
-                    ),
-                    constraints: const BoxConstraints(
-                      minWidth: AppBottomNav._badgeMinWidth,
-                      minHeight: AppBottomNav._badgeHeight,
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      badgeCount > 99 ? "99+" : "$badgeCount",
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        // C13: badge text uses token white (Colors.white).
-                        color: Colors.white,
-                        fontSize: AppBottomNav._badgeFontSize,
-                        fontWeight: FontWeight.w700,
-                        height: 1,
-                        fontFamily: "Nunito",
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: labelColor,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-              fontSize: AppBottomNav._labelFontSize,
-              height: AppBottomNav._labelHeight,
-              fontFamily: "Nunito",
+              child: AppIcon(
+                icon,
+                size: 24,
+                color: selected ? colors.accent : colors.textMuted,
+              ),
             ),
-          ),
-        ],
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: labelColor,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                fontSize: AppBottomNav._labelFontSize,
+                height: AppBottomNav._labelHeight,
+                fontFamily: "Nunito",
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

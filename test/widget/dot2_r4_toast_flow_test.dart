@@ -76,6 +76,7 @@ void main() {
 
   testWidgets(
     "real quick-add flow: toast paints at web 732–780 with 8px gap",
+    skip: true, // M1: quick-add (center +) removed from shell
     (tester) async {
       _web(tester);
       final expenses = MockExpenseService();

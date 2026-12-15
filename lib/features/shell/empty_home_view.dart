@@ -4,8 +4,9 @@ import "package:home_manager/core/l10n/strings.dart";
 import "package:home_manager/core/theme/app_color_scheme.dart";
 import "package:home_manager/core/theme/app_spacing.dart";
 import "package:home_manager/core/theme/app_theme.dart";
+import "package:home_manager/features/shared/app_sheet.dart";
 
-/// Logged-in empty-home screen: account card, add home, 6-box invite code.
+/// Mockup 02 — chưa có nhà: tạo nhà, mã 6 ký tự, quét/dán QR, đăng xuất.
 class EmptyHomeView extends StatefulWidget {
   const EmptyHomeView({
     super.key,
@@ -38,6 +39,19 @@ class EmptyHomeViewState extends State<EmptyHomeView> {
   String? _error;
   bool _locked = false;
   bool _submitting = false;
+
+  static const titleText = "Bạn chưa có nhà";
+  static const hintText =
+      "Tạo nhà mới, hoặc vào nhà của người thân bằng mã mời.";
+  static const createHomeText = S.createNewHome;
+  static const joinSectionTitle = "Tham gia bằng mã mời";
+  static const joinSectionHint = "Nhập mã 6 ký tự do chủ nhà gửi.";
+  static const scanQrText = "Quét mã QR";
+  static const orText = "hoặc";
+  static const pasteQrTitle = "Dán liên kết mời";
+  static const pasteQrHint =
+      "Camera quét QR chưa có trên web — dán liên kết mời từ mã QR.";
+  static const pasteQrAction = "Vào nhà bằng liên kết";
 
   @override
   void dispose() {
@@ -103,7 +117,6 @@ class EmptyHomeViewState extends State<EmptyHomeView> {
       } else {
         await widget.onAcceptCode(_code);
       }
-      // Toast is shown by AppShell after Tổng quan + bottom nav are built.
       if (!mounted) return;
       widget.onJoined?.call();
     } catch (e) {
@@ -128,53 +141,164 @@ class EmptyHomeViewState extends State<EmptyHomeView> {
     }
   }
 
+  Future<void> _openScanQr() async {
+    final paste = TextEditingController();
+    String? sheetError;
+    await showAppSheet<void>(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setSheet) {
+            final colors = context.appColors;
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.lg + MediaQuery.paddingOf(context).bottom,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    pasteQrTitle,
+                    style: TextStyle(
+                      fontSize: 18,
+                      height: 24 / 18,
+                      fontWeight: FontWeight.w700,
+                      color: colors.textPrimary,
+                      fontFamily: AppFonts.nunito,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    pasteQrHint,
+                    style: TextStyle(
+                      fontSize: 14,
+                      height: 20 / 14,
+                      fontWeight: FontWeight.w500,
+                      color: colors.textSecondary,
+                      fontFamily: AppFonts.nunito,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  TextField(
+                    controller: paste,
+                    autofocus: true,
+                    decoration: InputDecoration(
+                      hintText: "https://…/join?…",
+                      errorText: sheetError,
+                    ),
+                    onChanged: (_) {
+                      if (sheetError != null) setSheet(() => sheetError = null);
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  SizedBox(
+                    height: 48,
+                    child: FilledButton(
+                      onPressed: () async {
+                        final raw = paste.text.trim();
+                        final token = InviteCode.tokenFromPaste(raw);
+                        if (token == null || token.isEmpty) {
+                          setSheet(
+                            () =>
+                                sheetError =
+                                    "Liên kết không hợp lệ. Dán lại mã QR.",
+                          );
+                          return;
+                        }
+                        Navigator.pop(context);
+                        setState(() {
+                          _pendingToken = token;
+                          _code = "";
+                          _error = null;
+                        });
+                        await _submit();
+                      },
+                      child: const Text(pasteQrAction),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+    paste.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    // Vertical gaps tuned to mockup 02 web (±4): account 60–126, ring 150–214,
+    // title 226–254, hint 258–298, create 316–368, join card 384–678.
     return ListView(
-      padding: const EdgeInsets.fromLTRB(0, AppSpacing.sm, 0, AppSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(0, 4, 0, AppSpacing.lg),
       children: [
         _AccountCard(email: widget.email),
         const SizedBox(height: AppSpacing.lg),
+        Center(
+          child: Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: colors.accentTint,
+            ),
+            child: Icon(Icons.home_outlined, size: 32, color: colors.accent),
+          ),
+        ),
+        const SizedBox(height: 12),
         Text(
-          S.emptyHomeTitle,
+          titleText,
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 20,
             height: 28 / 20,
             fontWeight: FontWeight.w700,
             color: colors.textPrimary,
+            fontFamily: AppFonts.nunito,
           ),
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          S.emptyHomeHint,
+          hintText,
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 14,
             height: 20 / 14,
-            fontWeight: FontWeight.w400,
+            fontWeight: FontWeight.w500,
             color: colors.textSecondary,
+            fontFamily: AppFonts.nunito,
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: 18),
         SizedBox(
-          height: 48,
+          height: 52,
           width: double.infinity,
-          child: FilledButton(
+          child: FilledButton.icon(
             onPressed: widget.onAddHome,
-            style: FilledButton.styleFrom(
-              textStyle: const TextStyle(
+            icon: Icon(Icons.add, color: colors.onAccent),
+            label: Text(
+              createHomeText,
+              style: TextStyle(
                 fontFamily: AppFonts.nunito,
                 fontSize: 16,
                 height: 24 / 16,
                 fontWeight: FontWeight.w700,
+                color: colors.onAccent,
               ),
             ),
-            child: const Text(S.addHome),
+            style: FilledButton.styleFrom(
+              backgroundColor: colors.accentFill,
+              foregroundColor: colors.onAccent,
+            ),
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.md),
         _InviteCard(
           code: _code,
           error: _error,
@@ -186,24 +310,20 @@ class EmptyHomeViewState extends State<EmptyHomeView> {
           onChanged: _onFieldChanged,
           onSubmit: _submit,
           onClearError: _clearErrorOnEdit,
+          onScanQr: _openScanQr,
         ),
-        const SizedBox(height: AppSpacing.lg),
-        SizedBox(
-          height: 48,
-          width: double.infinity,
-          child: OutlinedButton(
+        const SizedBox(height: 6),
+        Center(
+          child: TextButton(
             onPressed: widget.onSignOut,
-            style: OutlinedButton.styleFrom(
+            style: TextButton.styleFrom(
               foregroundColor: colors.error,
-              side: BorderSide(color: colors.error),
+              minimumSize: const Size(48, 48),
               textStyle: const TextStyle(
                 fontFamily: AppFonts.nunito,
                 fontSize: 16,
                 height: 24 / 16,
                 fontWeight: FontWeight.w700,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
               ),
             ),
             child: const Text(S.signOut),
@@ -237,7 +357,7 @@ class _AccountCard extends StatelessWidget {
             height: 40,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: colors.accent.withValues(alpha: 0.12),
+              color: colors.accentTint,
             ),
             child: Icon(Icons.person, size: 24, color: colors.accent),
           ),
@@ -254,6 +374,7 @@ class _AccountCard extends StatelessWidget {
                     height: 16 / 12,
                     fontWeight: FontWeight.w600,
                     color: colors.textMuted,
+                    fontFamily: AppFonts.nunito,
                   ),
                 ),
                 Text(
@@ -265,6 +386,7 @@ class _AccountCard extends StatelessWidget {
                     height: 24 / 16,
                     fontWeight: FontWeight.w700,
                     color: colors.textPrimary,
+                    fontFamily: AppFonts.nunito,
                   ),
                 ),
               ],
@@ -288,6 +410,7 @@ class _InviteCard extends StatelessWidget {
     required this.onChanged,
     required this.onSubmit,
     required this.onClearError,
+    required this.onScanQr,
   });
 
   final String code;
@@ -300,12 +423,12 @@ class _InviteCard extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final VoidCallback onSubmit;
   final VoidCallback onClearError;
+  final VoidCallback onScanQr;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final hasError = error != null && !locked;
-    final showLockError = error != null && locked;
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -318,27 +441,24 @@ class _InviteCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            S.receiveInvite,
+            EmptyHomeViewState.joinSectionTitle,
             style: TextStyle(
               fontSize: 14,
               height: 20 / 14,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
               color: colors.textPrimary,
+              fontFamily: AppFonts.nunito,
             ),
           ),
           const SizedBox(height: 4),
-          SizedBox(
-            height: 32,
-            child: Text(
-              S.receiveInviteHint,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 12,
-                height: 16 / 12,
-                fontWeight: FontWeight.w400,
-                color: colors.textMuted,
-              ),
+          Text(
+            EmptyHomeViewState.joinSectionHint,
+            style: TextStyle(
+              fontSize: 12,
+              height: 16 / 12,
+              fontWeight: FontWeight.w500,
+              color: colors.textMuted,
+              fontFamily: AppFonts.nunito,
             ),
           ),
           const SizedBox(height: 12),
@@ -354,7 +474,7 @@ class _InviteCard extends StatelessWidget {
             onTap: onClearError,
           ),
           if (error != null) ...[
-            SizedBox(height: locked ? 4 : 4),
+            const SizedBox(height: 4),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -366,27 +486,27 @@ class _InviteCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12,
                       height: 16 / 12,
+                      fontWeight: FontWeight.w500,
                       color: colors.error,
+                      fontFamily: AppFonts.nunito,
                     ),
                   ),
                 ),
               ],
             ),
           ],
-          SizedBox(height: (hasError || showLockError) ? 12 : 12),
+          const SizedBox(height: 16),
           SizedBox(
             height: 48,
             child: FilledButton(
               onPressed: canSubmit ? onSubmit : null,
               style: FilledButton.styleFrom(
-                backgroundColor: colors.accent,
-                foregroundColor: Colors.white,
-                // Loading uses disabled + 60% fill (no focus overlay from
-                // onPressed: () {}). Idle disabled stays at 38%.
-                disabledBackgroundColor: colors.accent.withValues(
+                backgroundColor: colors.accentFill,
+                foregroundColor: colors.onAccent,
+                disabledBackgroundColor: colors.accentFill.withValues(
                   alpha: submitting ? 0.6 : 0.38,
                 ),
-                disabledForegroundColor: Colors.white,
+                disabledForegroundColor: colors.onAccent,
                 textStyle: const TextStyle(
                   fontFamily: AppFonts.nunito,
                   fontSize: 16,
@@ -396,7 +516,7 @@ class _InviteCard extends StatelessWidget {
               ),
               child:
                   submitting
-                      ? const Row(
+                      ? Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           SizedBox(
@@ -404,14 +524,57 @@ class _InviteCard extends StatelessWidget {
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2.5,
-                              color: Colors.white,
+                              color: colors.onAccent,
                             ),
                           ),
-                          SizedBox(width: 8),
+                          const SizedBox(width: 8),
                           Text(S.enteringHome),
                         ],
                       )
                       : const Text(S.enterHome),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(child: Divider(color: colors.border)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                child: Text(
+                  EmptyHomeViewState.orText,
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 16 / 12,
+                    fontWeight: FontWeight.w500,
+                    color: colors.textMuted,
+                    fontFamily: AppFonts.nunito,
+                  ),
+                ),
+              ),
+              Expanded(child: Divider(color: colors.border)),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SizedBox(
+            height: 48,
+            child: OutlinedButton.icon(
+              onPressed: locked || submitting ? null : onScanQr,
+              icon: Icon(Icons.qr_code_scanner, size: 20, color: colors.accent),
+              label: Text(
+                EmptyHomeViewState.scanQrText,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: colors.accent,
+                  fontFamily: AppFonts.nunito,
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                side: BorderSide(color: colors.borderStrong),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
+                ),
+              ),
             ),
           ),
         ],
@@ -445,7 +608,7 @@ class InviteCodeBoxes extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final VoidCallback? onTap;
 
-  static const boxSize = Size(47, 48);
+  static const boxSize = Size(47, 52);
   static const gap = 8.0;
 
   @override
@@ -504,7 +667,7 @@ class InviteCodeBoxes extends StatelessWidget {
             ? colors.error
             : (isFocused || accentFocus)
             ? colors.accent
-            : colors.border;
+            : colors.borderStrong;
     final borderWidth = (hasError || isFocused || accentFocus) ? 2.0 : 1.0;
 
     return Container(
@@ -523,6 +686,7 @@ class InviteCodeBoxes extends StatelessWidget {
           height: 28 / 22,
           fontWeight: FontWeight.w700,
           color: colors.textPrimary,
+          fontFamily: AppFonts.nunito,
         ),
       ),
     );
