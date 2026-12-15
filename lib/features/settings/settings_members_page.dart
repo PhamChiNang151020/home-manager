@@ -246,7 +246,7 @@ class _SettingsMembersPageState extends State<SettingsMembersPage> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(
               0,
-              AppSpacing.md,
+              8,
               0,
               AppSpacing.lg,
             ),
