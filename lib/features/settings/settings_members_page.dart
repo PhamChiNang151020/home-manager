@@ -414,6 +414,7 @@ class _SettingsMembersPageState extends State<SettingsMembersPage> {
                             fontFamily: AppFonts.nunito,
                           ),
                         ),
+                        const SizedBox(height: 10),
                         Align(
                           alignment: Alignment.centerLeft,
                           child: TextButton.icon(
