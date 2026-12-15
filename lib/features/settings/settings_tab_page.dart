@@ -179,7 +179,7 @@ class _SettingsTabPageState extends State<SettingsTabPage> {
           S.currentHome,
           style: TextStyle(
             fontSize: 12,
-            height: 16 / 12,
+            height: 20 / 12,
             fontWeight: FontWeight.w600,
             color: colors.textMuted,
             fontFamily: AppFonts.nunito,
@@ -342,7 +342,7 @@ class _SettingsTabPageState extends State<SettingsTabPage> {
           S.settingsAccount,
           style: TextStyle(
             fontSize: 12,
-            height: 16 / 12,
+            height: 20 / 12,
             fontWeight: FontWeight.w600,
             color: colors.textMuted,
             fontFamily: AppFonts.nunito,
@@ -410,7 +410,7 @@ class _SettingsTabPageState extends State<SettingsTabPage> {
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: 20),
         SizedBox(
           height: 48,
           width: double.infinity,

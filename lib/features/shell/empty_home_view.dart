@@ -312,7 +312,7 @@ class EmptyHomeViewState extends State<EmptyHomeView> {
           onClearError: _clearErrorOnEdit,
           onScanQr: _openScanQr,
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: 6),
         Center(
           child: TextButton(
             onPressed: widget.onSignOut,
@@ -429,7 +429,6 @@ class _InviteCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final hasError = error != null && !locked;
-    final showLockError = error != null && locked;
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -496,7 +495,7 @@ class _InviteCard extends StatelessWidget {
               ],
             ),
           ],
-          SizedBox(height: (hasError || showLockError) ? 12 : 12),
+          const SizedBox(height: 16),
           SizedBox(
             height: 48,
             child: FilledButton(
@@ -535,7 +534,7 @@ class _InviteCard extends StatelessWidget {
                       : const Text(S.enterHome),
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: 20),
           Row(
             children: [
               Expanded(child: Divider(color: colors.border)),
