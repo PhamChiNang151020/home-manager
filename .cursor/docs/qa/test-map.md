@@ -91,7 +91,7 @@ Cập nhật khi thêm test file. Agent dùng bảng này để phát hiện gap
 | UI-12 | AppIcon renders tinted Material IconData | `test/widget/app_icon_test.dart` | done |
 | MVP-01 | overview month cards and photo banner | `test/widget/mvp_overview_tab_test.dart` | done |
 | MVP-01 | loadMvp parallel month totals | `test/unit/mvp_overview_load_test.dart` | done |
-| MVP-02 | meter form has no mode toggle | `test/widget/mvp_utility_and_schedule_test.dart` | done |
+| MVP-02 | meter form indicator is read-only | `test/widget/mvp_utility_and_schedule_test.dart` | done |
 | MVP-02 | invoice water shows amount form | `test/widget/mvp_utility_and_schedule_test.dart` | done |
 | MVP-03 | empty month + payer subtitle + edit sheet | `test/widget/mvp_expenses_tab_test.dart` | done |
 | MVP-04 | income month list and names | `test/widget/mvp_income_page_test.dart` | done |

@@ -20,6 +20,7 @@ import "package:home_manager/features/shared/app_card.dart";
 import "package:home_manager/features/shared/app_toast.dart";
 import "package:home_manager/features/shared/error_view.dart";
 import "package:home_manager/features/shared/loading_view.dart";
+import "package:home_manager/features/shared/segmented_track.dart";
 import "package:home_manager/features/shell/mvp_chrome.dart";
 import "package:image_picker/image_picker.dart";
 import "package:intl/intl.dart";
@@ -396,6 +397,14 @@ class _MvpUtilityPageState extends State<MvpUtilityPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              IgnorePointer(
+                child: SegmentedTrack(
+                  labels: const [S.byMeter, S.enterAmount],
+                  index: _isMeter ? 0 : 1,
+                  onChanged: (_) {},
+                ),
+              ),
+              const SizedBox(height: 12),
               AppCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -498,7 +507,7 @@ class _MvpUtilityPageState extends State<MvpUtilityPage> {
                                 ),
                               ),
                               Text(
-                                VndFormat.format(
+                                VndFormat.dong(
                                   MeterMath.amountVnd(
                                     consumptionKwh: used,
                                     kwhRate: rate,

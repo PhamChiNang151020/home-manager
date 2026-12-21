@@ -78,7 +78,7 @@ void main() {
     );
   }
 
-  testWidgets("meter home shows chỉ số fields and no mode toggle", (
+  testWidgets("meter home shows chỉ số fields and read-only mode indicator", (
     tester,
   ) async {
     tester.view.physicalSize = const Size(393, 852);
@@ -101,9 +101,14 @@ void main() {
 
     expect(find.text(S.oldKwh), findsOneWidget);
     expect(find.text(S.newKwhLabel), findsOneWidget);
-    expect(find.text(S.byMeter), findsNothing);
-    expect(find.text(S.enterAmount), findsNothing);
+    expect(find.text(S.byMeter), findsOneWidget);
+    expect(find.text(S.enterAmount), findsOneWidget);
     expect(find.text(S.saveElectricityBill), findsOneWidget);
+
+    await tester.tap(find.text(S.enterAmount), warnIfMissed: false);
+    await tester.pump();
+    expect(find.text(S.oldKwh), findsOneWidget);
+    expect(find.text(S.amountLabel), findsNothing);
 
     await tester.tap(find.text(S.saveElectricityBill));
     await tester.pump();
@@ -134,7 +139,13 @@ void main() {
     expect(find.text(S.waterAmount), findsOneWidget);
     expect(find.text(S.invoiceAmountHint), findsOneWidget);
     expect(find.text(S.oldM3), findsNothing);
-    expect(find.text(S.byMeter), findsNothing);
+    expect(find.text(S.byMeter), findsOneWidget);
+    expect(find.text(S.enterAmount), findsOneWidget);
+
+    await tester.tap(find.text(S.byMeter), warnIfMissed: false);
+    await tester.pump();
+    expect(find.text(S.oldM3), findsNothing);
+    expect(find.text(S.waterAmount), findsOneWidget);
   });
 
   testWidgets("schedule page has day toggles and no 08:00 clock", (

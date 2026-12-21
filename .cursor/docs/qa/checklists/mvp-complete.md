@@ -45,7 +45,7 @@ Replace M1 placeholders with Tổng quan, Chi tiêu, Điện/Nước, Thu nhập
 | Widget | `test/widget/mvp_overview_tab_test.dart` | cards, banner, no net worth |
 | Widget | `test/widget/mvp_expenses_tab_test.dart` | empty, payer subtitle, sheet |
 | Widget | `test/widget/mvp_income_page_test.dart` | month total + names |
-| Widget | `test/widget/mvp_utility_and_schedule_test.dart` | meter/invoice, no 08:00, toggle off |
+| Widget | `test/widget/mvp_utility_and_schedule_test.dart` | meter/invoice, no 08:00, mode indicator read-only |
 
 ## Manual E2E
 
