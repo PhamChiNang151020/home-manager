@@ -80,6 +80,24 @@ class HomeService {
     );
   }
 
+  /// Writes all three reminder days. `null` turns that reminder off.
+  Future<void> updateReminderDays({
+    required String homeId,
+    required int? photoDueDay,
+    required int? paydayDay,
+    required int? remindDay,
+  }) {
+    return _client.rpc(
+      "update_home_settings",
+      params: {
+        "p_home_id": homeId,
+        "p_photo_due_day": photoDueDay,
+        "p_payday_day": paydayDay,
+        "p_remind_day": remindDay,
+      },
+    );
+  }
+
   Future<void> deleteHome(String homeId) {
     return _client.rpc("delete_home", params: {"p_home_id": homeId});
   }

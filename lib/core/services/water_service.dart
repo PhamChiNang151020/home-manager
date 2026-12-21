@@ -10,13 +10,14 @@ class WaterService {
 
   static String monthKey(DateTime month) => WaterPeriodEdit.monthKey(month);
 
-  Future<List<WaterPeriod>> list(String homeId) async {
+  Future<List<WaterPeriod>> list(String homeId, {int? limit}) async {
     AppLog.d("list water periods for $homeId");
-    final rows = await _client
+    final query = _client
         .from("water_periods")
         .select()
         .eq("home_id", homeId)
         .order("period_month", ascending: false);
+    final rows = limit == null ? await query : await query.limit(limit);
     return (rows as List)
         .map(
           (row) => WaterPeriod.fromJson(Map<String, dynamic>.from(row as Map)),

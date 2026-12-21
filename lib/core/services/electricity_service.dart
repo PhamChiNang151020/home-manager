@@ -14,13 +14,14 @@ class ElectricityService {
   static String monthKey(DateTime month) =>
       ElectricityPeriodEdit.monthKey(month);
 
-  Future<List<ElectricityPeriod>> list(String homeId) async {
+  Future<List<ElectricityPeriod>> list(String homeId, {int? limit}) async {
     AppLog.d("list periods for $homeId");
-    final rows = await _client
+    final query = _client
         .from("electricity_periods")
         .select()
         .eq("home_id", homeId)
         .order("period_month", ascending: false);
+    final rows = limit == null ? await query : await query.limit(limit);
     return (rows as List)
         .map(
           (row) =>

@@ -35,6 +35,11 @@ See also [v1-feature-inventory.md](v1-feature-inventory.md) for electricity/auth
 | A11Y-01 | Theme | Màu nhấn có biến thể riêng cho chế độ sáng | `app_accent.dart` | x | | | [x] |
 | A11Y-02 | Theme | Bậc chữ và màu trạng thái đạt 4.5:1 | `app_color_scheme.dart` | x | | | [x] |
 | FMT-02 | Format | Rút gọn số âm | `vnd_format.dart` | x | | | [x] |
+| MVP-01 | Overview | Month cards + reminder banner + parallel load | `mvp_tab_pages.dart`, `overview_service.dart` | x | x | | [x] |
+| MVP-02 | Utilities | Meter/invoice form by tracking_mode | `mvp_utility_page.dart` | x | x | | [x] |
+| MVP-03 | Expenses | Month list + Ai chi + DB categories | `mvp_expenses_tab.dart` | | x | | [x] |
+| MVP-04 | Income | Month list from overview | `mvp_income_page.dart` | | x | | [x] |
+| MVP-05 | Settings | Reminder day toggles via update_home_settings | `mvp_schedule_page.dart` | | x | | [x] |
 
 ## Update rule
 

@@ -13,14 +13,11 @@ import "package:home_manager/features/shared/app_loading.dart";
 import "package:home_manager/features/shared/app_toast.dart";
 import "package:home_manager/features/shell/app_bottom_nav.dart";
 import "package:home_manager/features/shell/empty_home_view.dart";
+import "package:home_manager/features/shell/mvp_chrome.dart";
 import "package:home_manager/features/shell/mvp_tab_pages.dart";
 
 class AppShell extends StatefulWidget {
-  const AppShell({
-    super.key,
-    required this.session,
-    required this.services,
-  });
+  const AppShell({super.key, required this.session, required this.services});
 
   final SessionController session;
   final AppServices services;
@@ -88,9 +85,21 @@ class _AppShellState extends State<AppShell> {
     final home = session.selected;
     if (home == null) return const SizedBox.shrink();
 
+    final avatar = mvpAvatarLabel(
+      session.user?.userMetadata?["full_name"] as String?,
+      session.user?.email,
+    );
+    final userId = session.user?.id ?? "";
     switch (_tab) {
       case 1:
-        return ExpensesTabPage(key: ValueKey("expenses-${home.id}"));
+        return ExpensesTabPage(
+          key: ValueKey("expenses-${home.id}"),
+          home: home,
+          services: widget.services,
+          currentUserId: userId,
+          avatarLabel: avatar,
+          onOpenSettings: () => setState(() => _tab = 2),
+        );
       case 2:
         return SettingsTabPage(
           key: ValueKey("settings-${home.id}"),
@@ -111,7 +120,12 @@ class _AppShellState extends State<AppShell> {
       default:
         return OverviewTabPage(
           key: ValueKey("overview-${home.id}"),
-          homeName: home.name,
+          home: home,
+          services: widget.services,
+          avatarLabel: avatar,
+          currentUserId: userId,
+          onOpenSettings: () => setState(() => _tab = 2),
+          onSelectShellTab: (index) => setState(() => _tab = index),
         );
     }
   }
@@ -132,30 +146,27 @@ class _AppShellState extends State<AppShell> {
         const AppAmbientBackground(),
         Scaffold(
           backgroundColor: Colors.transparent,
-          appBar: AppBar(
-            backgroundColor: colors.bgBase,
-            surfaceTintColor: Colors.transparent,
-            title: Text(
-              home == null
-                  ? S.appName
-                  : switch (_tab) {
-                    0 => S.overview,
-                    1 => S.expenses,
-                    _ => S.settings,
-                  },
-              // Mockup MVP h1 28/36 w800 (02 / 09).
-              style: TextStyle(
-                fontSize: 28,
-                height: 36 / 28,
-                fontWeight: FontWeight.w800,
-                color: colors.textPrimary,
-              ),
-            ),
-          ),
+          appBar:
+              home == null || _tab == 2
+                  ? AppBar(
+                    backgroundColor: colors.bgBase,
+                    surfaceTintColor: Colors.transparent,
+                    title: Text(
+                      home == null ? S.appName : S.settings,
+                      // Mockup MVP h1 28/36 w800 (02 / 09).
+                      style: TextStyle(
+                        fontSize: 28,
+                        height: 36 / 28,
+                        fontWeight: FontWeight.w800,
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                  )
+                  : null,
           body: MobileViewport(
             child: Column(
               children: [
-                if (home != null) const InstallHomeScreenBanner(),
+                if (home != null && _tab == 2) const InstallHomeScreenBanner(),
                 Expanded(
                   child: LoadingOverlay(
                     loading: session.loading,
@@ -173,7 +184,11 @@ class _AppShellState extends State<AppShell> {
                               onAcceptCode: _joinViaCode,
                               onAcceptToken: _joinViaToken,
                             )
-                            : _buildSelectedTab(),
+                            : SafeArea(
+                              top: _tab != 2,
+                              bottom: false,
+                              child: _buildSelectedTab(),
+                            ),
                   ),
                 ),
               ],
