@@ -8,6 +8,7 @@ import "package:home_manager/core/theme/app_color_scheme.dart";
 import "package:home_manager/core/theme/app_spacing.dart";
 import "package:home_manager/core/theme/app_theme.dart";
 import "package:home_manager/features/homes/create_home_dialog.dart";
+import "package:home_manager/features/settings/mvp_schedule_page.dart";
 import "package:home_manager/features/settings/settings_members_page.dart";
 import "package:home_manager/features/shared/app_card.dart";
 import "package:home_manager/features/shared/list_group.dart";
@@ -15,7 +16,6 @@ import "package:home_manager/features/shell/home_picker_sheet.dart";
 import "package:supabase_flutter/supabase_flutter.dart";
 
 /// MVP Cài đặt (mockup 09): nhà hiện tại, thành viên, tài khoản, đăng xuất.
-/// Lịch nhắc row is visible but deferred (plan step 6).
 class SettingsTabPage extends StatefulWidget {
   const SettingsTabPage({
     super.key,
@@ -92,10 +92,7 @@ class _SettingsTabPageState extends State<SettingsTabPage> {
     if (_loadingMembers) {
       return "… thành viên · ${widget.home.isOwner ? S.youAreOwner : S.youAreMember}";
     }
-    return S.memberCountRoleLine(
-      _members.length,
-      isOwner: widget.home.isOwner,
-    );
+    return S.memberCountRoleLine(_members.length, isOwner: widget.home.isOwner);
   }
 
   String get _memberNames {
@@ -133,6 +130,20 @@ class _SettingsTabPageState extends State<SettingsTabPage> {
       homesApi: widget.homesApi,
       onCreated: widget.onHomesChanged,
     );
+  }
+
+  Future<void> _openSchedule() async {
+    final tab = await Navigator.of(context).push<int>(
+      AppPageRoute<int>(
+        page: MvpSchedulePage(
+          key: ValueKey("schedule-${widget.home.id}"),
+          home: widget.home,
+          homesApi: widget.homesApi,
+          onChanged: widget.onHomesChanged,
+        ),
+      ),
+    );
+    if (tab != null) widget.onSelectShellTab?.call(tab);
   }
 
   Future<void> _openMembers() async {
@@ -278,11 +289,7 @@ class _SettingsTabPageState extends State<SettingsTabPage> {
                       height: 48,
                       child: OutlinedButton.icon(
                         onPressed: _createHome,
-                        icon: Icon(
-                          Icons.add,
-                          size: 20,
-                          color: colors.accent,
-                        ),
+                        icon: Icon(Icons.add, size: 20, color: colors.accent),
                         label: Text(
                           S.createNewHome,
                           style: TextStyle(
@@ -332,8 +339,7 @@ class _SettingsTabPageState extends State<SettingsTabPage> {
                 Icons.chevron_right_rounded,
                 color: colors.textMuted,
               ),
-              // Step 6 — row visible, no schedule editor yet.
-              onTap: null,
+              onTap: _openSchedule,
             ),
           ],
         ),

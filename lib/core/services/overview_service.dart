@@ -1,5 +1,6 @@
 import "package:home_manager/core/domain/expense_totals.dart";
 import "package:home_manager/core/domain/month_clamp.dart";
+import "package:home_manager/core/domain/mvp_format.dart";
 import "package:home_manager/core/domain/net_worth.dart";
 import "package:home_manager/core/models/bank_account.dart";
 import "package:home_manager/core/models/electricity_period.dart";
@@ -85,10 +86,73 @@ List<IncomeSpendPoint> buildIncomeSpendHistory({
   });
 }
 
+class MvpOverviewData {
+  const MvpOverviewData({
+    required this.currentElectricity,
+    required this.previousElectricity,
+    required this.currentWater,
+    required this.previousWater,
+    required this.monthExpenses,
+    required this.expenseCount,
+    required this.monthIncome,
+    required this.incomeCount,
+  });
+
+  final ElectricityPeriod? currentElectricity;
+  final ElectricityPeriod? previousElectricity;
+  final WaterPeriod? currentWater;
+  final WaterPeriod? previousWater;
+  final double monthExpenses;
+  final int expenseCount;
+  final double monthIncome;
+  final int incomeCount;
+}
+
 class OverviewService {
   OverviewService(this._services);
 
   final AppServices _services;
+
+  /// Parallel month-scoped MVP load. No bank/wallet/debt/savings fan-out.
+  Future<MvpOverviewData> loadMvp(String homeId, {DateTime? month}) async {
+    final m = monthStart(month ?? currentMonth());
+    final previous = DateTime(m.year, m.month - 1);
+    final results = await Future.wait<Object>([
+      _services.electricity.list(homeId, limit: 24),
+      _services.water.list(homeId, limit: 24),
+      _services.expenses.list(homeId, month: m, limit: mvpListLimit),
+      _services.incomes.list(homeId, month: m, limit: mvpListLimit),
+    ]);
+    final electricity = results[0] as List<ElectricityPeriod>;
+    final water = results[1] as List<WaterPeriod>;
+    final expenses = results[2] as List<Expense>;
+    final incomes = results[3] as List<Income>;
+
+    ElectricityPeriod? elecFor(DateTime target) {
+      for (final item in electricity) {
+        if (sameMonth(item.periodMonth, target)) return item;
+      }
+      return null;
+    }
+
+    WaterPeriod? waterFor(DateTime target) {
+      for (final item in water) {
+        if (sameMonth(item.periodMonth, target)) return item;
+      }
+      return null;
+    }
+
+    return MvpOverviewData(
+      currentElectricity: elecFor(m),
+      previousElectricity: elecFor(previous),
+      currentWater: waterFor(m),
+      previousWater: waterFor(previous),
+      monthExpenses: expenses.fold<double>(0, (sum, e) => sum + e.amountVnd),
+      expenseCount: expenses.length,
+      monthIncome: incomes.fold<double>(0, (sum, i) => sum + i.amountVnd),
+      incomeCount: incomes.length,
+    );
+  }
 
   Future<OverviewSnapshot> load(String homeId, {DateTime? month}) async {
     final m = month ?? currentMonth();

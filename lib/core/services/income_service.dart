@@ -11,7 +11,11 @@ class IncomeService {
   static String monthKey(DateTime month) =>
       DateFormat("yyyy-MM-01").format(DateTime(month.year, month.month));
 
-  Future<List<Income>> list(String homeId, {DateTime? month}) async {
+  Future<List<Income>> list(
+    String homeId, {
+    DateTime? month,
+    int? limit,
+  }) async {
     AppLog.d("list incomes for $homeId");
     var query = _client
         .from("incomes")
@@ -20,7 +24,8 @@ class IncomeService {
     if (month != null) {
       query = query.eq("income_month", monthKey(month));
     }
-    final rows = await query.order("created_at");
+    final ordered = query.order("created_at", ascending: limit == null);
+    final rows = limit == null ? await ordered : await ordered.limit(limit);
     return (rows as List)
         .map((row) => Income.fromJson(Map<String, dynamic>.from(row as Map)))
         .toList();

@@ -2,10 +2,11 @@ abstract final class S {
   static const appName = "Tổ Ấm";
   static const appTagline = "Giữ ấm tổ ấm, giữ vững chi tiêu";
   static const signInGoogle = "Đăng nhập bằng Google";
-  static const signInHint = "Đăng nhập để đồng bộ dữ liệu với\u{00A0}gia\u{00A0}đình.";
+  static const signInHint =
+      "Đăng nhập để đồng bộ dữ liệu với\u{00A0}gia\u{00A0}đình.";
   static const missingConfig =
       "Chưa cấu hình Supabase. Chạy với --dart-define=SUPABASE_URL và SUPABASE_ANON_KEY.";
-  
+
   // Email/Password Auth
   static const emailLabel = "Email";
   static const emailPlaceholder = "ban@email.com";
@@ -32,19 +33,17 @@ abstract final class S {
   static const orDivider = "hoặc";
   static const showPassword = "Hiện mật khẩu";
   static const hidePassword = "Ẩn mật khẩu";
-  
+
   // Error messages
   static const errorInvalidEmail = "Email chưa đúng định dạng.";
   static const errorInvalidCredentials = "Email hoặc mật khẩu chưa đúng.";
-  static const errorEmailExists =
-      "Email này đã có tài khoản. Hãy đăng nhập.";
+  static const errorEmailExists = "Email này đã có tài khoản. Hãy đăng nhập.";
   static const errorPasswordTooShort = "Mật khẩu cần ít nhất 8 ký tự.";
   static const errorPasswordMismatch = "Hai mật khẩu chưa khớp.";
-  static const errorNetwork =
-      "Không kết nối được. Kiểm tra mạng rồi thử lại.";
+  static const errorNetwork = "Không kết nối được. Kiểm tra mạng rồi thử lại.";
   static const errorRateLimit = "Thử lại sau ít phút.";
   static const errorGeneric = "Có lỗi xảy ra. Vui lòng thử lại.";
-  
+
   // Forgot password
   static const forgotPasswordTitle = "Quên mật khẩu";
   static const forgotPasswordHint =
@@ -55,7 +54,7 @@ abstract final class S {
   static String resetLinkSentMessage(String email) =>
       "Nếu $email có tài khoản Tổ Ấm, link đặt lại mật khẩu sẽ tới trong vài phút.";
   static const backToSignInButton = "Về Đăng nhập";
-  
+
   // Set new password
   static const setPasswordTitle = "Đặt mật khẩu mới";
   static String setPasswordFor(String email) => "Cho tài khoản $email";
@@ -138,8 +137,7 @@ abstract final class S {
   static const deleteCategory = "Xoá danh mục";
   static const deleteCategoryTitle = "Xoá danh mục?";
   static const deleteCategoryConfirm = "Không hoàn tác được.";
-  static const categoriesOwnerOnly =
-      "Chỉ chủ nhà sửa được danh mục.";
+  static const categoriesOwnerOnly = "Chỉ chủ nhà sửa được danh mục.";
   static const categoryNameTaken = "Đã có danh mục tên này.";
   static const categoryDeleteInUse =
       "Danh mục này đã có khoản chi nên không xoá được. Bạn có thể đổi tên.";
@@ -263,8 +261,7 @@ abstract final class S {
   static const joinedHome = "Đã vào nhà";
   static const inviteCodeInvalid =
       "Mã mời không đúng hoặc đã hết hạn. Nhờ chủ nhà tạo mã mới.";
-  static const inviteCodeLocked =
-      "Nhập sai nhiều lần. Thử lại sau 15 phút.";
+  static const inviteCodeLocked = "Nhập sai nhiều lần. Thử lại sau 15 phút.";
   static const inviteCodeOtherError = "Không vào được nhà. Thử lại.";
   static const inviteCodeLabel = "Mã mời";
   static const inviteCodeCopy = "Sao chép mã";
@@ -502,8 +499,7 @@ abstract final class S {
   static const walletPayFromNone = "Không trừ ví";
   static const walletPickTitle = "Chọn ví";
   static String walletBalanceOf(String amount) => "Số dư $amount";
-  static const walletPayFromNoneHint =
-      "Chỉ ghi chi tiêu, không đổi số dư ví";
+  static const walletPayFromNoneHint = "Chỉ ghi chi tiêu, không đổi số dư ví";
   static const walletOverBalance = "Số tiền lớn hơn số dư ví.";
   static const walletInitialBalance = "Số dư ban đầu";
   static const noWallets = "Chưa có ví nào";
@@ -587,4 +583,81 @@ abstract final class S {
   static const deleteSavings = "Xóa tiết kiệm";
   static const deleteSavingsConfirm =
       "Xóa khoản tiết kiệm này? Không thể hoàn tác.";
+
+  // MVP remaining screens
+  static String overviewHomeMonth(String homeName, int month, int year) =>
+      "$homeName · Tháng $month/$year";
+  static const thisMonth = "Tháng này";
+  static const spendShort = "Chi";
+  static const incomeShort = "Thu";
+  static const quickOpen = "Mở nhanh";
+  static const notEntered = "Chưa nhập";
+  static String previousMonthAmount(int month, String amount) =>
+      "Tháng $month: $amount";
+  static String itemCount(int count) => "$count khoản";
+  static String recordMeterMonth(int month) => "Ghi chỉ số tháng $month";
+  static String incomeQuickSubtitle(int count, String amount) =>
+      "$count khoản · $amount";
+  static const bannerPhotoTitle = "Hôm nay chụp đồng hồ";
+  static String bannerPhotoBody(int month) => "Ghi số điện, nước tháng $month";
+  static const bannerPhotoAction = "Chụp";
+  static const bannerPaydayTitle = "Hôm nay ngày lương";
+  static const bannerPaydayBody = "Ghi khoản thu nhập khi lương về.";
+  static const bannerPaydayAction = "Ghi";
+  static const bannerRemindTitle = "Hôm nay ngày nhắc";
+  static const bannerRemindBody = "Cả nhà xem lại chi tiêu trong tháng.";
+  static const unsaved = "Chưa lưu";
+  static const saved = "Đã lưu";
+  static const byMeter = "Theo chỉ số";
+  static const enterAmount = "Nhập số tiền";
+  static const oldKwh = "Chỉ số cũ (kWh)";
+  static const newKwhLabel = "Chỉ số mới (kWh)";
+  static const oldM3 = "Chỉ số cũ (m³)";
+  static const newM3Label = "Chỉ số mới (m³)";
+  static String consumptionKwh(String used) => "Tiêu thụ $used kWh";
+  static String consumptionM3(String used) => "Tiêu thụ $used m³";
+  static String tempRateKwh(String rate) => "Tạm tính $rate/kWh";
+  static String tempRateM3(String rate) => "Tạm tính $rate/m³";
+  static const meterPhoto = "Ảnh đồng hồ";
+  static const invoicePhoto = "Ảnh hoá đơn";
+  static const photoOptional = "Không bắt buộc";
+  static const retakePhoto = "Chụp lại";
+  static const addPhoto = "Thêm ảnh";
+  static String capturedAt(String stamp) => "Đã chụp $stamp";
+  static const saveElectricityBill = "Lưu tiền điện";
+  static const saveWaterBill = "Lưu tiền nước";
+  static const invoiceAmountHint =
+      "Chỉ cần nhập số tiền trên hoá đơn, không cần chỉ số.";
+  static const waterAmount = "Số tiền nước";
+  static const whoPaid = "Ai chi";
+  static const saveChanges = "Lưu thay đổi";
+  static const deleteThisExpense = "Xoá khoản chi này";
+  static const amountLabel = "Số tiền";
+  static const noteLabel = "Ghi chú";
+  static const dayLabel = "Ngày";
+  static const todayLabel = "Hôm nay";
+  static const noExpenseYet = "Chưa có khoản chi nào";
+  static String noExpenseMonthHint(int month, int year) =>
+      "Tháng $month/$year chưa ghi khoản chi nào.\nBấm \"Thêm chi tiêu\" để ghi khoản đầu tiên.";
+  static const addIncomeCta = "Thêm thu nhập";
+  static const editIncome = "Sửa thu nhập";
+  static const deleteThisIncome = "Xoá khoản thu này";
+  static const noIncomeYet = "Chưa có khoản thu nào";
+  static String noIncomeMonthHint(int month, int year) =>
+      "Tháng $month/$year chưa ghi khoản thu nào.\nBấm \"Thêm thu nhập\" để ghi khoản đầu tiên.";
+  static String totalIncomeMonth(int month) => "Tổng thu tháng $month";
+  static const whoReceived = "Ai nhận";
+  static const incomeTitle = "Nội dung";
+  static const scheduleSubtitle = "Nhắc cả nhà ghi chép đúng hạn";
+  static const schedulePhotoTitle = "Ngày chụp đồng hồ";
+  static const schedulePhotoHint =
+      "Nhắc chụp đồng hồ điện, nước để ghi chỉ số.";
+  static const schedulePaydayTitle = "Ngày lương";
+  static const schedulePaydayHint = "Nhắc ghi khoản thu nhập khi lương về.";
+  static const scheduleRemindTitle = "Ngày nhắc";
+  static const scheduleRemindHint = "Nhắc cả nhà xem lại chi tiêu trong tháng.";
+  static String dayOfMonthLabel(int day) => "Ngày $day hàng tháng";
+  static const scheduleFooter =
+      "Lời nhắc hiện trên màn Tổng quan khi đến ngày.";
+  static const pickDayOfMonth = "Chọn ngày trong tháng";
 }

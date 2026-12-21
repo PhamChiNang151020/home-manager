@@ -44,6 +44,7 @@ class ExpenseService {
     DateTime? month,
     String? categoryId,
     String? paidBy,
+    int? limit,
   }) async {
     AppLog.d("list expenses for $homeId");
     var query = _client
@@ -65,7 +66,8 @@ class ExpenseService {
     if (paidBy != null) {
       query = query.eq("paid_by", paidBy);
     }
-    final rows = await query.order("expense_date", ascending: false);
+    final ordered = query.order("expense_date", ascending: false);
+    final rows = limit == null ? await ordered : await ordered.limit(limit);
     return (rows as List)
         .map((row) => Expense.fromJson(Map<String, dynamic>.from(row as Map)))
         .toList();
@@ -162,11 +164,7 @@ class ExpenseService {
     final row =
         await _client
             .from("expense_categories")
-            .update({
-              "name": name,
-              "icon_key": iconKey,
-              "color_key": colorKey,
-            })
+            .update({"name": name, "icon_key": iconKey, "color_key": colorKey})
             .eq("id", id)
             .select()
             .single();

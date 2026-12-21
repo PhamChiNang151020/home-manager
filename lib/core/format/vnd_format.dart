@@ -6,6 +6,17 @@ abstract final class VndFormat {
   /// Display text with đ suffix, e.g. `539.000 đ`.
   static String format(double amount) => "${_number.format(amount)} đ";
 
+  /// Mockup MVP amount, e.g. `2.810.000đ`.
+  static String dong(double amount) => "${_number.format(amount.round())}đ";
+
+  /// Meter reading with vi_VN grouping, e.g. `1.502`.
+  static String meter(double value) {
+    if (value == value.roundToDouble()) {
+      return _number.format(value.round());
+    }
+    return _number.format(value);
+  }
+
   /// Short axis label, e.g. `539 k`, `1,2 tr`.
   ///
   /// Scale is chosen from the magnitude so a negative balance shortens the

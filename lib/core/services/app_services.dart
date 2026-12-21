@@ -14,20 +14,28 @@ import "package:supabase_flutter/supabase_flutter.dart";
 
 /// App-wide service locator created once in [main], never in widget [build].
 class AppServices {
-  AppServices(SupabaseClient client)
-    : homes = HomeService(client),
-      electricity = ElectricityService(client),
-      water = WaterService(client),
-      expenses = ExpenseService(client),
-      incomes = IncomeService(client),
-      photos = BillPhotoService(client),
-      invites = InviteService(client),
-      bankAccounts = BankAccountService(client),
-      personalDebts = PersonalDebtService(client),
-      savings = SavingsService(client),
-      wallets = WalletService(client),
-      fcmTokens = FcmTokenService(client),
-      notifications = NotificationService(tokens: FcmTokenService(client));
+  AppServices(
+    SupabaseClient client, {
+    HomeService? homes,
+    ElectricityService? electricity,
+    WaterService? water,
+    ExpenseService? expenses,
+    IncomeService? incomes,
+    BillPhotoService? photos,
+    InviteService? invites,
+  }) : homes = homes ?? HomeService(client),
+       electricity = electricity ?? ElectricityService(client),
+       water = water ?? WaterService(client),
+       expenses = expenses ?? ExpenseService(client),
+       incomes = incomes ?? IncomeService(client),
+       photos = photos ?? BillPhotoService(client),
+       invites = invites ?? InviteService(client),
+       bankAccounts = BankAccountService(client),
+       personalDebts = PersonalDebtService(client),
+       savings = SavingsService(client),
+       wallets = WalletService(client),
+       fcmTokens = FcmTokenService(client),
+       notifications = NotificationService(tokens: FcmTokenService(client));
 
   final HomeService homes;
   final ElectricityService electricity;
